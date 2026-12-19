@@ -1,0 +1,115 @@
+/* ==========================================================================
+   ĐỊNH DẠNG MẪU IN PHIẾU NHIỆT KHỔ K80 (78mm)
+   ========================================================================== */
+#print-area {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: 80mm auto;
+    margin: 0;
+  }
+
+  html, body {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  #print-area,
+  #print-area * {
+    visibility: visible !important;
+  }
+
+  #print-area {
+    display: block !important;
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 78mm;
+    padding: 3.5mm 4mm;
+    text-align: center;
+    color: #000000 !important;
+    background: #ffffff !important;
+    font-family: Arial, 'Segoe UI', sans-serif;
+  }
+
+  .p-logo {
+    height: 34px;
+    width: auto;
+    max-width: 62mm;
+    object-fit: contain;
+    margin: 0 auto 4px;
+    display: block;
+  }
+
+  .p-bank {
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  .p-branch {
+    font-size: 11.5px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    border-bottom: 1px dashed #000000;
+    padding-bottom: 6px;
+  }
+
+  .p-priority-tag {
+    font-size: 12.5px;
+    font-weight: 900;
+    border: 1.5px solid #000000;
+    padding: 3px 7px;
+    margin: 6px auto;
+    display: inline-block;
+  }
+
+  .p-service {
+    font-size: 13px;
+    font-weight: 800;
+    margin-top: 4px;
+    text-transform: uppercase;
+  }
+
+  .p-number {
+    font-size: 44px;
+    font-weight: 900;
+    margin: 6px 0;
+    letter-spacing: 2px;
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .p-counter-hint {
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .p-meta {
+    font-size: 11px;
+    line-height: 1.45;
+    margin-top: 6px;
+    border-top: 1px dashed #000000;
+    padding-top: 6px;
+  }
+
+  .p-thanks {
+    margin-top: 4px;
+    font-style: italic;
+  }
+
+  .p-youth-credit {
+    margin-top: 4px;
+    font-size: 10px;
+    font-weight: 700;
+  }
+}

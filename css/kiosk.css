@@ -1,0 +1,270 @@
+/* ==========================================================================
+   TAB 1: GIAO DIỆN KIOSK LẤY SỐ CẢM ỨNG
+   ========================================================================== */
+.kiosk-header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.kiosk-logos {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+
+.kiosk-logos img {
+  height: 54px;
+  width: auto;
+  max-width: 160px;
+  object-fit: contain;
+}
+
+.youth-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--info-bg);
+  color: var(--info);
+  border: 1px solid #bfdbfe;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.youth-tag img {
+  height: 18px;
+  width: auto;
+  object-fit: contain;
+}
+
+.kiosk-header h2 {
+  font-size: 26px;
+  font-weight: 900;
+  color: var(--agri-red);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-bottom: 6px;
+}
+
+.kiosk-header p {
+  font-size: 15px;
+  color: var(--text-muted);
+}
+
+/* Thanh bật/tắt Chế độ Khách hàng Ưu tiên */
+.priority-bar {
+  max-width: 720px;
+  margin: 0 auto 24px;
+  background: #ffffff;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 15px 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.2s ease;
+  box-shadow: var(--shadow-sm);
+}
+
+.priority-bar:hover {
+  border-color: var(--agri-gold);
+}
+
+.priority-bar.active {
+  background: var(--priority-bg);
+  border-color: var(--agri-gold);
+  box-shadow: 0 6px 20px rgba(245, 158, 11, 0.25);
+}
+
+.priority-bar-text strong {
+  display: block;
+  font-size: 16px;
+  color: #b45309;
+  margin-bottom: 2px;
+}
+
+.priority-bar-text span {
+  font-size: 13.5px;
+  color: var(--text-subtle);
+}
+
+.priority-switch {
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 13.5px;
+  background: #e2e8f0;
+  color: var(--text-muted);
+  white-space: nowrap;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.priority-bar.active .priority-switch {
+  background: var(--agri-gold);
+  color: #ffffff;
+}
+
+/* Lưới thẻ dịch vụ cảm ứng lớn */
+.kiosk-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 20px;
+}
+
+.kiosk-grid.is-busy {
+  pointer-events: none;
+  opacity: 0.78;
+}
+
+.kiosk-card {
+  background: #ffffff;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 28px 22px;
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.16s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 225px;
+  touch-action: manipulation;
+}
+
+.kiosk-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--agri-red);
+  box-shadow: 0 12px 26px rgba(174, 28, 63, 0.14);
+}
+
+.kiosk-card:active,
+.kiosk-card.pressing {
+  transform: scale(0.97);
+}
+
+.kiosk-card.vip {
+  border-color: #fcd34d;
+  background: linear-gradient(180deg, #fffdf5 0%, #ffffff 100%);
+}
+
+.kiosk-grid.priority-mode .kiosk-card {
+  border-color: var(--agri-gold);
+  background: linear-gradient(180deg, var(--priority-bg) 0%, #ffffff 100%);
+}
+
+.kiosk-prefix {
+  display: inline-block;
+  margin: 0 auto;
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 13px;
+  background: #fee2e2;
+  color: var(--agri-red);
+  letter-spacing: 0.3px;
+}
+
+.kiosk-card.vip .kiosk-prefix {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.kiosk-grid.priority-mode .kiosk-prefix {
+  background: var(--agri-gold);
+  color: #ffffff;
+}
+
+.kiosk-title {
+  font-size: 21px;
+  font-weight: 900;
+  color: var(--text-dark);
+  text-transform: uppercase;
+  line-height: 1.3;
+}
+
+.kiosk-desc {
+  font-size: 14px;
+  color: var(--text-subtle);
+  line-height: 1.45;
+}
+
+.kiosk-wait {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--agri-red);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+}
+
+.kiosk-options {
+  margin-top: 22px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.kiosk-print-label {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  user-select: none;
+}
+
+.kiosk-print-label input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--agri-red);
+}
+
+.ticket-toast {
+  margin: 18px auto 0;
+  max-width: 620px;
+  background: var(--success-bg);
+  border: 1.5px solid #10b981;
+  color: #065f46;
+  padding: 15px 22px;
+  border-radius: 12px;
+  text-align: center;
+  font-size: 16px;
+  display: none;
+  box-shadow: var(--shadow-sm);
+}
+
+.ticket-toast.is-priority {
+  background: var(--priority-bg);
+  border-color: var(--agri-gold);
+  color: #92400e;
+}
+
+.ticket-toast .issued-num-big {
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  margin: 0 4px;
+}
+
+@media (max-width: 640px) {
+  .priority-bar {
+    flex-direction: column;
+    text-align: center;
+  }
+  .kiosk-header h2 {
+    font-size: 21px;
+  }
+}

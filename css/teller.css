@@ -1,0 +1,667 @@
+/* ==========================================================================
+   TAB 3: GIAO DỊCH VIÊN, POP-UP GỌI SỐ NỔI & MODAL DASHBOARD THỐNG KÊ KPI
+   ========================================================================== */
+.teller-layout {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 20px;
+}
+
+@media (max-width: 900px) {
+  .teller-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panel {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 22px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+}
+
+.teller-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 9px;
+  margin-bottom: 14px;
+}
+
+.panel h3 {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--agri-red);
+  margin: 0;
+}
+
+.counter-lock-badge {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  align-items: center;
+  gap: 4px;
+}
+
+.field-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+  display: block;
+  margin-bottom: 6px;
+}
+
+.counter-select {
+  width: 100%;
+  padding: 11px 12px;
+  font-size: 15px;
+  font-weight: 700;
+  border: 2px solid var(--agri-red);
+  border-radius: var(--radius-sm);
+  margin-bottom: 14px;
+  background: #ffffff;
+  color: var(--text-dark);
+}
+
+.counter-select:disabled {
+  background: #f1f5f9;
+  border-color: var(--border-strong);
+  cursor: not-allowed;
+}
+
+.teller-name-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  align-items: center;
+}
+
+.teller-name-input {
+  flex: 1;
+  padding: 9px 12px;
+  font-size: 14px;
+  font-weight: 600;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text-dark);
+}
+
+.teller-name-input:focus {
+  outline: none;
+  border-color: var(--agri-red);
+}
+
+.current-box {
+  background: var(--surface-subtle);
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.current-box .label {
+  font-size: 12.5px;
+  color: var(--text-subtle);
+  text-transform: uppercase;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+}
+
+.current-box .number {
+  font-size: 54px;
+  font-weight: 900;
+  color: var(--agri-red);
+  margin: 4px 0;
+  line-height: 1.08;
+  letter-spacing: 2px;
+}
+
+.current-queue-hint {
+  font-size: 13.5px;
+  color: var(--text-subtle);
+  font-weight: 600;
+}
+
+.priority-pill {
+  display: inline-block;
+  background: var(--agri-gold);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin: 6px 0 2px;
+}
+
+.action-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.btn-call-main {
+  grid-column: span 2;
+  font-size: 17px;
+  padding: 15px;
+}
+
+.key-hint {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  margin-left: 4px;
+}
+
+.shortcut-bar {
+  margin-top: 12px;
+  padding: 8px 10px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  color: var(--text-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+
+/* Cột phải: Tình trạng hàng chờ toàn sảnh */
+.teller-right-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 9px;
+}
+
+.teller-panel-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.btn-pip {
+  background: #4338ca;
+  color: #ffffff;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-pip:hover {
+  background: #3730a3;
+}
+
+.btn-export {
+  background: var(--teal);
+  color: #ffffff;
+  padding: 8px 13px;
+  font-size: 12.5px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-export:hover {
+  background: #115e59;
+}
+
+.queue-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.q-stat {
+  background: var(--surface-subtle);
+  padding: 12px 10px;
+  border-radius: var(--radius-sm);
+  text-align: center;
+  border: 1px solid var(--border);
+}
+
+.q-stat.active-group {
+  border-color: var(--agri-red);
+  background: #fff5f7;
+}
+
+.q-stat strong {
+  display: block;
+  font-size: 23px;
+  font-weight: 900;
+  color: var(--agri-red);
+}
+
+.q-stat span {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.q-stat .sub {
+  font-size: 12px;
+  color: #b45309;
+  font-weight: 700;
+  margin-top: 3px;
+}
+
+.waiting-heading {
+  font-size: 13.5px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: #334155;
+}
+
+.waiting-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 54px;
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 12px;
+  background: var(--surface-subtle);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+}
+
+.waiting-empty {
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.waiting-chip {
+  background: #ffffff;
+  border: 1px solid var(--border-strong);
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--text-dark);
+  font-variant-numeric: tabular-nums;
+}
+
+.waiting-chip.priority {
+  background: #fef3c7;
+  border: 1.5px solid var(--agri-gold);
+  color: #92400e;
+}
+
+.mini-stats-bar {
+  margin-top: 14px;
+  padding: 10px 13px;
+  background: var(--teal-bg);
+  border: 1px solid #99f6e4;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  color: #134e4a;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ================= POP-UP NỔI GỌI SỐ NHANH (KÉO THẢ ĐƯỢC) ================= */
+.floating-popup {
+  position: fixed;
+  right: 18px;
+  bottom: 62px;
+  width: 254px;
+  background: #ffffff;
+  border: 2px solid var(--agri-red);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(174, 28, 63, 0.24);
+  z-index: 900;
+  overflow: hidden;
+  display: none;
+}
+
+.floating-popup.visible {
+  display: block;
+}
+
+.floating-popup.minimized .fp-body {
+  display: none;
+}
+
+.fp-header {
+  background: var(--agri-red);
+  color: #ffffff;
+  padding: 9px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: move;
+  user-select: none;
+  touch-action: none;
+}
+
+.fp-header-btns {
+  display: flex;
+  gap: 4px;
+}
+
+.fp-icon-btn {
+  background: rgba(255, 255, 255, 0.22);
+  border: none;
+  color: #ffffff;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.fp-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.38);
+}
+
+.fp-body {
+  padding: 12px;
+  text-align: center;
+}
+
+.fp-meta {
+  font-size: 11.5px;
+  color: var(--text-subtle);
+  margin-bottom: 3px;
+  font-weight: 700;
+}
+
+.fp-prio-pill {
+  font-size: 10px;
+  padding: 2px 7px;
+}
+
+.fp-number {
+  font-size: 36px;
+  font-weight: 900;
+  color: var(--agri-red);
+  letter-spacing: 1.5px;
+  line-height: 1.1;
+  margin: 4px 0;
+}
+
+.fp-wait {
+  font-size: 12px;
+  color: var(--teal);
+  background: var(--teal-bg);
+  border: 1px solid #99f6e4;
+  border-radius: 6px;
+  padding: 4px 6px;
+  margin-bottom: 10px;
+  font-weight: 700;
+}
+
+.fp-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.fp-btn {
+  border: none;
+  border-radius: 7px;
+  padding: 9px 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.fp-btn:active {
+  transform: scale(0.97);
+}
+
+.fp-btn-call {
+  background: var(--agri-red);
+  grid-column: span 2;
+  font-size: 13px;
+  padding: 10px;
+}
+
+.fp-btn-call:hover {
+  background: var(--agri-dark);
+}
+
+.fp-btn-recall {
+  background: var(--warning);
+}
+
+.fp-btn-done {
+  background: #64748b;
+}
+
+/* ================= MODAL DASHBOARD KPI & BẢNG XẾP LOẠI ================= */
+.modal-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+  background: var(--surface-subtle);
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+
+.stats-filter-group,
+.stats-export-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.stats-filter-group label {
+  font-weight: 700;
+  font-size: 13.5px;
+}
+
+.stats-filter-group input[type="date"] {
+  padding: 7px 10px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.kpi-card {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--agri-red);
+  border-radius: 10px;
+  padding: 12px 14px;
+  text-align: center;
+}
+
+.kpi-card.gold {
+  border-top-color: var(--agri-gold);
+}
+
+.kpi-card.teal {
+  border-top-color: var(--teal);
+}
+
+.kpi-card.blue {
+  border-top-color: var(--info);
+}
+
+.kpi-label {
+  font-size: 11.5px;
+  color: var(--text-subtle);
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.kpi-value {
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--text-dark);
+  margin: 4px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-sub {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.chart-section {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+
+.chart-section h4 {
+  font-size: 14px;
+  color: var(--agri-red);
+  margin-bottom: 10px;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 170px 1fr 82px;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+
+.bar-label {
+  font-weight: 700;
+  color: #334155;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bar-track {
+  background: #f1f5f9;
+  border-radius: 999px;
+  height: 14px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  background: linear-gradient(90deg, var(--agri-red), #e11d48);
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.bar-fill.gold {
+  background: linear-gradient(90deg, #d97706, var(--agri-gold));
+}
+
+.bar-val {
+  font-weight: 800;
+  color: var(--text-dark);
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.eval-box {
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  border-radius: 10px;
+  padding: 14px 16px;
+  font-size: 13.5px;
+  color: #78350f;
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+.eval-box h4 {
+  color: #92400e;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+
+.eval-box ul {
+  margin-left: 18px;
+}
+
+.stats-section-title {
+  color: var(--agri-red);
+  margin-bottom: 8px;
+  font-size: 14.5px;
+}
+
+.stats-table-wrap {
+  overflow-x: auto;
+  margin-bottom: 16px;
+}
+
+.stats-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.stats-table th,
+.stats-table td {
+  border: 1px solid var(--border);
+  padding: 8px 10px;
+  text-align: center;
+}
+
+.stats-table th {
+  background: var(--agri-red);
+  color: #ffffff;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.stats-table tr:nth-child(even) td {
+  background: var(--surface-subtle);
+}
+
+.badge-rate {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.badge-xs { background: #dcfce7; color: #166534; }
+.badge-tot { background: #dbeafe; color: #1e40af; }
+.badge-dat { background: #fef3c7; color: #92400e; }
+.badge-cai { background: #fee2e2; color: #991b1b; }

@@ -1,0 +1,43 @@
+/* ==========================================================================
+   BIẾN MÀU SẮC & HỆ THỐNG TOKEN GIAO DIỆN AGRIBANK CHI NHÁNH THANH CHƯƠNG
+   Cập nhật thời gian thực từ Tab Cài đặt qua document.documentElement.style
+   ========================================================================== */
+:root {
+  /* Màu thương hiệu Agribank & Chế độ Ưu tiên */
+  --agri-red: #ae1c3f;
+  --agri-dark: #7d112b;
+  --agri-gold: #f59e0b;
+  --priority-bg: #fffbeb;
+  --bg-light: #f4f6f9;
+
+  /* Màu văn bản & bề mặt trung tính */
+  --surface: #ffffff;
+  --surface-subtle: #f8fafc;
+  --text-dark: #1e293b;
+  --text-muted: #475569;
+  --text-subtle: #64748b;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  /* Màu trạng thái nghiệp vụ */
+  --success: #16a34a;
+  --success-bg: #ecfdf5;
+  --teal: #0f766e;
+  --teal-bg: #f0fdfa;
+  --info: #1d4ed8;
+  --info-bg: #eff6ff;
+  --warning: #d97706;
+  --danger: #dc2626;
+  --danger-bg: #fef2f2;
+
+  /* Đổ bóng & Bo góc nhất quán */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.09);
+  --shadow-lg: 0 20px 48px rgba(15, 23, 42, 0.22);
+
+  /* Phông chữ chuẩn Tiếng Việt rõ dấu */
+  --font-sans: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
