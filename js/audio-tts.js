@@ -1,7 +1,11 @@
 // ============================================================================
-// HỆ THỐNG ÂM THANH CHUÔNG "TING" & GIỌNG ĐỌC NỮ MIỀN BẮC (AUDIO & TTS)
+// HỆ THỐNG ÂM THANH CHUÔNG "TING" & GIỌNG ĐỌC TIẾNG VIỆT (AUDIO & TTS)
 // - Chuông ngân hàng Web Audio API (E6 = 1318.51 Hz)
-// - Giọng nữ miền Bắc Online (Google TTS) + Fallback speechSynthesis lọc 100% giọng nam
+// - Ưu tiên giọng nữ miền Bắc Online (Google TTS)
+// - Fallback thông minh sang Browser speechSynthesis:
+//   (1) Giọng nữ vi-VN (HoaiMy, Google Tiếng Việt, Microsoft An, Linh...)
+//   (2) Bất kỳ giọng vi-VN nào có sẵn trên máy
+//   (3) Mặc định trình duyệt với utter.lang = 'vi-VN' (TUYỆT ĐỐI không im lặng bỏ qua)
 // - Hàng đợi phát tuần tự announcementQueue không bao giờ cắt ngang câu
 // ============================================================================
 
@@ -11,7 +15,8 @@ import { getConfig } from './store.js';
 let audioEnabled = false;
 let audioCtx = null;
 let currentAudioEl = null;
-let selectedFemaleVoice = null;
+let currentUtterance = null;
+let selectedVoiceInfo = { voice: null, tier: 'browser-default' };
 let announcementQueue = [];
 let isAnnouncing = false;
 
@@ -75,7 +80,7 @@ export function playTingSound() {
 }
 
 // ============================================================================
-// QUẢN LÝ TÙY CHỌN TỐC ĐỘ ĐỌC & BỘ LỌC GIỌNG NỮ MIỀN BẮC
+// QUẢN LÝ TÙY CHỌN TỐC ĐỘ ĐỌC & CHỌN GIỌNG TIẾNG VIỆT (3 TẦNG FALLBACK)
 // ============================================================================
 
 export function loadAudioPrefs() {
@@ -107,17 +112,24 @@ function getSpeechRate() {
   return rateSel ? parseFloat(rateSel.value) || 0.96 : 0.96;
 }
 
-/**
- * Chấm điểm giọng đọc trình duyệt: loại bỏ tuyệt đối 100% giọng nam
- */
-function scoreNorthernFemaleVoice(voice) {
+function isVietnameseVoice(voice) {
   const name = (voice.name || '').toLowerCase();
   const lang = (voice.lang || '').toLowerCase();
+  return (
+    lang.startsWith('vi') ||
+    name.includes('vietnam') ||
+    name.includes('tiếng việt') ||
+    name.includes('tieng viet')
+  );
+}
 
-  if (!lang.startsWith('vi') && !name.includes('vietnam') && !name.includes('tiếng việt')) {
-    return -1;
-  }
+/**
+ * Chấm điểm giọng nữ Tiếng Việt ưu tiên: HoaiMy, Google Tiếng Việt, Microsoft An, Linh...
+ */
+function scoreVietnameseFemaleVoice(voice) {
+  if (!isVietnameseVoice(voice)) return -1;
 
+  const name = (voice.name || '').toLowerCase();
   const maleKeywords = [
     'namminh', 'nam minh', 'male', ' nam', 'nam ', 'man', 'boy',
     'minh', 'hùng', 'hung', 'tuấn', 'tuan', 'quang', 'dũng', 'dung'
@@ -129,25 +141,106 @@ function scoreNorthernFemaleVoice(voice) {
   if (name.includes('hoaimy') || name.includes('hoài my')) return 100;
   if (name.includes('google')) return 92;
   if (name.includes('microsoft an')) return 85;
+  if (name.includes('linh')) return 80;
   if (name.includes('female') || name.includes('nữ') || name.includes('mai')) return 75;
-  if (name.includes('linh')) return 30;
   return 50;
 }
 
-export function populateVoices() {
-  if (!('speechSynthesis' in window)) return;
-  const allVoices = window.speechSynthesis.getVoices();
+/**
+ * Chọn giọng Tiếng Việt tốt nhất từ danh sách voices của trình duyệt:
+ * - Tầng 1: Giọng nữ Tiếng Việt khớp tên (HoaiMy, Google, Microsoft An, Linh...)
+ * - Tầng 2: Bất kỳ giọng vi-VN nào có sẵn trên máy
+ * - Tầng 3: null (vẫn gọi speechSynthesis.speak với utter.lang = 'vi-VN')
+ */
+function pickBestVietnameseVoice(allVoices) {
+  if (!Array.isArray(allVoices) || allVoices.length === 0) {
+    return { voice: null, tier: 'browser-default' };
+  }
+
   const femaleCandidates = allVoices
-    .map((v) => ({ voice: v, score: scoreNorthernFemaleVoice(v) }))
+    .map((v) => ({ voice: v, score: scoreVietnameseFemaleVoice(v) }))
     .filter((item) => item.score >= 0)
     .sort((a, b) => b.score - a.score);
 
-  selectedFemaleVoice = femaleCandidates.length > 0 ? femaleCandidates[0].voice : null;
+  if (femaleCandidates.length > 0) {
+    return { voice: femaleCandidates[0].voice, tier: 'female-vi' };
+  }
+
+  const anyViVoices = allVoices.filter(isVietnameseVoice);
+  if (anyViVoices.length > 0) {
+    return { voice: anyViVoices[0], tier: 'any-vi' };
+  }
+
+  return { voice: null, tier: 'browser-default' };
+}
+
+export function populateVoices() {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+    return [];
+  }
+  const allVoices = window.speechSynthesis.getVoices() || [];
+  selectedVoiceInfo = pickBestVietnameseVoice(allVoices);
+  return allVoices;
+}
+
+/**
+ * Đảm bảo danh sách voices đã sẵn sàng (chờ sự kiện voiceschanged nếu lần gọi đầu trả mảng rỗng)
+ */
+function waitForVoices(timeoutMs = 1500) {
+  return new Promise((resolve) => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      resolve([]);
+      return;
+    }
+
+    const existing = window.speechSynthesis.getVoices() || [];
+    if (existing.length > 0) {
+      selectedVoiceInfo = pickBestVietnameseVoice(existing);
+      resolve(existing);
+      return;
+    }
+
+    console.info('[AudioTTS] getVoices() đang rỗng, chờ sự kiện voiceschanged...');
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      window.speechSynthesis.removeEventListener('voiceschanged', onVoicesChanged);
+      clearTimeout(timer);
+      const loaded = window.speechSynthesis.getVoices() || [];
+      selectedVoiceInfo = pickBestVietnameseVoice(loaded);
+      resolve(loaded);
+    };
+
+    const onVoicesChanged = () => {
+      const loaded = window.speechSynthesis.getVoices() || [];
+      if (loaded.length > 0) {
+        console.info(`[AudioTTS] voiceschanged đã nạp ${loaded.length} giọng đọc trình duyệt.`);
+        finish();
+      }
+    };
+
+    window.speechSynthesis.addEventListener('voiceschanged', onVoicesChanged);
+    const timer = setTimeout(() => {
+      console.info('[AudioTTS] Hết thời gian chờ voiceschanged, tiếp tục với cấu hình mặc định vi-VN.');
+      finish();
+    }, timeoutMs);
+  });
 }
 
 if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
   populateVoices();
-  window.speechSynthesis.onvoiceschanged = populateVoices;
+  window.speechSynthesis.addEventListener('voiceschanged', () => {
+    const loaded = populateVoices();
+    if (loaded.length > 0) {
+      const chosenName = selectedVoiceInfo.voice
+        ? `${selectedVoiceInfo.voice.name} (${selectedVoiceInfo.voice.lang})`
+        : 'Mặc định trình duyệt (vi-VN)';
+      console.info(
+        `[AudioTTS] Đã cập nhật danh sách giọng trình duyệt (${loaded.length} giọng) → Ưu tiên: ${chosenName} [${selectedVoiceInfo.tier}]`
+      );
+    }
+  });
 }
 
 /**
@@ -196,7 +289,7 @@ export function formatCounterForSpeech(counterNum) {
 }
 
 // ============================================================================
-// PHÁT GIỌNG ĐỌC ONLINE GOOGLE TTS & FALLBACK OFFLINE SPEECHSYNTHESIS
+// PHÁT GIỌNG ĐỌC ONLINE GOOGLE TTS & FALLBACK BROWSER SPEECHSYNTHESIS
 // ============================================================================
 
 function speakWithOnlineNorthernFemale(text) {
@@ -204,6 +297,8 @@ function speakWithOnlineNorthernFemale(text) {
     try {
       const encoded = encodeURIComponent(text);
       const url = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=vi&q=${encoded}`;
+      console.info(`[AudioTTS] Thử nguồn Online Google TTS (vi-VN): "${text}"`);
+
       const audio = new Audio();
       audio.referrerPolicy = 'no-referrer';
       audio.src = url;
@@ -212,19 +307,19 @@ function speakWithOnlineNorthernFemale(text) {
       currentAudioEl = audio;
 
       let settled = false;
-      const finish = (ok) => {
+      const finish = (ok, reason = '') => {
         if (settled) return;
         settled = true;
         if (currentAudioEl === audio) currentAudioEl = null;
         if (ok) resolve();
-        else reject(new Error('Online TTS unavailable'));
+        else reject(new Error(reason || 'Online TTS unavailable'));
       };
 
-      // Tách riêng thời gian chờ tải (8 giây) và xóa ngay khi bắt đầu phát để không cắt cụt cuối câu
+      // Chờ tải tối đa 3.5 giây và xóa ngay khi bắt đầu phát để không cắt cụt cuối câu
       const loadTimer = setTimeout(() => {
         try { audio.pause(); } catch {}
-        finish(false);
-      }, 8000);
+        finish(false, 'Timeout tải audio Online TTS (3.5s)');
+      }, 3500);
 
       const maxTimer = setTimeout(() => {
         finish(true);
@@ -232,6 +327,7 @@ function speakWithOnlineNorthernFemale(text) {
 
       audio.onplaying = () => {
         clearTimeout(loadTimer);
+        console.info('[AudioTTS] Nguồn đang phát: Online Google TTS (giọng nữ miền Bắc vi-VN).');
       };
       audio.onended = () => {
         clearTimeout(loadTimer);
@@ -241,15 +337,15 @@ function speakWithOnlineNorthernFemale(text) {
       audio.onerror = () => {
         clearTimeout(loadTimer);
         clearTimeout(maxTimer);
-        finish(false);
+        finish(false, 'Trình duyệt chặn hoặc lỗi tải luồng audio Online Google TTS');
       };
 
       const playPromise = audio.play();
       if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(() => {
+        playPromise.catch((err) => {
           clearTimeout(loadTimer);
           clearTimeout(maxTimer);
-          finish(false);
+          finish(false, err?.message || 'audio.play() bị từ chối');
         });
       }
     } catch (err) {
@@ -258,29 +354,79 @@ function speakWithOnlineNorthernFemale(text) {
   });
 }
 
-function speakWithBrowserFemaleVoice(text) {
-  return new Promise((resolve) => {
-    if (!('speechSynthesis' in window)) {
-      resolve();
-      return;
-    }
-    if (!selectedFemaleVoice) populateVoices();
-    if (!selectedFemaleVoice) {
-      // Tuyệt đối không phát nếu máy không có giọng nữ Tiếng Việt để tránh rơi sang giọng nam
-      resolve();
-      return;
-    }
+async function speakWithBrowserVoice(text) {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+    console.warn('[AudioTTS] Trình duyệt không hỗ trợ Web Speech API (speechSynthesis).');
+    return;
+  }
 
+  const voices = await waitForVoices(1500);
+  const { voice, tier } = pickBestVietnameseVoice(voices);
+  selectedVoiceInfo = { voice, tier };
+
+  if (tier === 'female-vi' && voice) {
+    console.info(
+      `[AudioTTS] Nguồn đang phát: Browser Voice (Ưu tiên giọng nữ vi-VN) → "${voice.name}" [${voice.lang}]`
+    );
+  } else if (tier === 'any-vi' && voice) {
+    console.info(
+      `[AudioTTS] Nguồn đang phát: Browser Voice (Fallback giọng vi-VN có sẵn) → "${voice.name}" [${voice.lang}]`
+    );
+  } else {
+    console.info(
+      `[AudioTTS] Nguồn đang phát: Browser SpeechSynthesis mặc định (utter.lang = "vi-VN", tổng voices=${voices.length})`
+    );
+  }
+
+  // Hủy phiên đọc cũ (nếu có) và chờ 40ms để tránh lỗi Chrome nuốt utterance mới
+  if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
     window.speechSynthesis.cancel();
+    await new Promise((r) => setTimeout(r, 40));
+  }
+
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(safetyTimer);
+      if (currentUtterance === utter) currentUtterance = null;
+      resolve();
+    };
+
     const utter = new SpeechSynthesisUtterance(text);
     utter.lang = 'vi-VN';
-    utter.voice = selectedFemaleVoice;
+    if (voice) {
+      utter.voice = voice;
+    }
     utter.rate = getSpeechRate();
     utter.pitch = 1.05;
     utter.volume = 1.0;
-    utter.onend = () => resolve();
-    utter.onerror = () => resolve();
-    window.speechSynthesis.speak(utter);
+    currentUtterance = utter;
+
+    utter.onstart = () => {
+      console.info(`[AudioTTS] Browser speechSynthesis đã bắt đầu đọc: "${text}"`);
+    };
+    utter.onend = () => {
+      finish();
+    };
+    utter.onerror = (ev) => {
+      console.warn('[AudioTTS] Browser speechSynthesis báo lỗi:', ev?.error || ev);
+      finish();
+    };
+
+    // Timer an toàn tối đa 18s tránh kẹt hàng đợi nếu trình duyệt không bắn onend
+    const safetyTimer = setTimeout(() => {
+      console.warn('[AudioTTS] Hết thời gian chờ speechSynthesis.onend (18s), giải phóng hàng đợi.');
+      finish();
+    }, 18000);
+
+    try {
+      window.speechSynthesis.speak(utter);
+    } catch (err) {
+      console.warn('[AudioTTS] Lỗi gọi speechSynthesis.speak():', err);
+      finish();
+    }
   });
 }
 
@@ -289,11 +435,13 @@ async function speakText(text) {
     try {
       await speakWithOnlineNorthernFemale(text);
       return;
-    } catch {
-      // Tự động chuyển sang giọng nữ dự phòng của trình duyệt khi mất mạng
+    } catch (err) {
+      console.info(`[AudioTTS] Chuyển sang Browser SpeechSynthesis vì Online TTS không khả dụng (${err?.message || 'lỗi mạng'}).`);
     }
+  } else {
+    console.info('[AudioTTS] Thiết bị đang offline, dùng trực tiếp Browser SpeechSynthesis.');
   }
-  await speakWithBrowserFemaleVoice(text);
+  await speakWithBrowserVoice(text);
 }
 
 // ============================================================================
@@ -305,22 +453,28 @@ async function processAnnouncementQueue() {
   isAnnouncing = true;
 
   const item = announcementQueue.shift();
-  if (item.withChime) {
-    await playTingSound();
+  try {
+    if (item.withChime) {
+      await playTingSound();
+    }
+    await speakText(item.text);
+    if (item.withChime) {
+      await playTingSound();
+    }
+  } finally {
+    setTimeout(() => {
+      isAnnouncing = false;
+      processAnnouncementQueue();
+    }, 350);
   }
-  await speakText(item.text);
-  if (item.withChime) {
-    await playTingSound();
-  }
-
-  setTimeout(() => {
-    isAnnouncing = false;
-    processAnnouncementQueue();
-  }, 350);
 }
 
 export function enqueueAnnouncement(text, withChime = true) {
-  if (!audioEnabled || !text) return;
+  if (!audioEnabled || !text) {
+    console.info(`[AudioTTS] Bỏ qua phát âm thanh (audioEnabled=${audioEnabled}, textEmpty=${!text}).`);
+    return;
+  }
+  console.info(`[AudioTTS] Đưa vào hàng đợi phát: "${text}"`);
   announcementQueue.push({ text, withChime });
   processAnnouncementQueue();
 }
@@ -354,11 +508,13 @@ export function toggleAudioEnabled() {
       try { currentAudioEl.pause(); } catch {}
       currentAudioEl = null;
     }
-    if ('speechSynthesis' in window) {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
     }
+    currentUtterance = null;
     announcementQueue = [];
     isAnnouncing = false;
+    console.info('[AudioTTS] Đã TẮT giọng đọc và xóa hàng đợi thông báo.');
   }
   return audioEnabled;
 }

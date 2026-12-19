@@ -186,9 +186,16 @@ function handleIncomingCall() {
     renderTvView();
   }, 6500);
 
-  // Phát chuông Ting + giọng nữ miền Bắc khi đang mở màn hình TV và đã bật âm thanh
-  if (getUI().activeView === 'tv' && isAudioEnabled()) {
+  // Phát chuông Ting + giọng đọc khi đang mở màn hình TV và đã bật âm thanh
+  const currentView = getUI().activeView;
+  const soundOn = isAudioEnabled();
+  console.info(
+    `[TV] Nhận lệnh gọi số mới: ${lastCall.ticket} → Quầy ${lastCall.counter} (view=${currentView}, audioEnabled=${soundOn})`
+  );
+  if (currentView === 'tv' && soundOn) {
     enqueueTicketCallAnnouncement(lastCall);
+  } else if (currentView === 'tv' && !soundOn) {
+    console.info('[TV] Giọng đọc đang TẮT — hãy bấm nút "Bấm để BẬT giọng đọc" trên màn hình TV để phát loa.');
   }
 }
 
