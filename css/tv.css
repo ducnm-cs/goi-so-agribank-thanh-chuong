@@ -1,23 +1,34 @@
 /* ==========================================================================
-   TAB 2: MÀN HÌNH TV KHU VỰC CHỜ (CO GIÃN ĐỘNG, TOÀN MÀN HÌNH & LỊCH SỬ GỌI)
+   TAB 2: MÀN HÌNH TV LỚN ĐỘ PHÂN GIẢI CAO (1080P / 2K / 4K)
+   Tối ưu đọc từ xa 6-10m: lưới thoáng, số cực lớn, tương phản mạnh, không gradient
    ========================================================================== */
+#view-tv {
+  max-width: 1920px;
+}
+
+.tv-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
 .tv-topbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 18px;
   background: #ffffff;
-  padding: 14px 20px;
+  padding: 12px 18px;
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
   border: 1px solid var(--border);
+  box-shadow: var(--shadow-xs);
   flex-wrap: wrap;
   gap: 12px;
 }
 
 .tv-main-title {
-  font-size: 18px;
-  font-weight: 900;
+  font-family: var(--font-display);
+  font-size: clamp(17px, 1.35vw, 22px);
+  font-weight: 800;
   color: var(--agri-red);
   display: block;
   letter-spacing: 0.3px;
@@ -25,55 +36,58 @@
 
 .tv-sub-legend {
   font-size: 13px;
-  color: var(--text-subtle);
+  color: var(--text-muted);
   margin-top: 2px;
 }
 
 .tv-controls {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
 .tv-clock {
-  font-size: 21px;
+  font-family: var(--font-display);
+  font-size: clamp(20px, 1.5vw, 26px);
   font-weight: 800;
-  color: var(--agri-red);
+  color: var(--text-dark);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
   margin-right: 4px;
 }
 
 .voice-badge {
-  padding: 7px 12px;
+  padding: 7px 11px;
   border-radius: var(--radius-sm);
-  border: 1px solid #fbcfe8;
-  background: #fdf2f8;
-  color: #9d174d;
-  font-size: 13px;
-  font-weight: 700;
+  border: 1px solid #f5c2cd;
+  background: var(--agri-red-soft);
+  color: var(--agri-red);
+  font-size: 12.5px;
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
 }
 
 .voice-select {
-  padding: 8px 10px;
+  padding: 7px 10px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-strong);
   font-size: 13px;
   font-weight: 600;
-  max-width: 130px;
-  background: var(--surface-subtle);
+  background: #ffffff;
   color: var(--text-dark);
 }
 
 .audio-btn {
   background: var(--success);
   color: #ffffff;
-  border: none;
-  padding: 9px 14px;
+  border: 1px solid var(--success);
+  padding: 8px 13px;
   border-radius: var(--radius-sm);
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   font-size: 13px;
   transition: background 0.15s ease;
@@ -81,31 +95,34 @@
 
 .audio-btn.off {
   background: var(--danger);
+  border-color: var(--danger);
 }
 
 .test-btn {
-  background: #2563eb;
-  color: #ffffff;
-  border: none;
-  padding: 9px 13px;
+  background: #ffffff;
+  color: var(--text-dark);
+  border: 1px solid var(--border-strong);
+  padding: 8px 13px;
   border-radius: var(--radius-sm);
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   font-size: 13px;
-  transition: background 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .test-btn:hover {
-  background: #1d4ed8;
+  border-color: var(--agri-red);
+  color: var(--agri-red);
+  background: var(--agri-red-soft);
 }
 
 .fullscreen-btn {
   background: #0f172a;
   color: #ffffff;
-  border: none;
-  padding: 9px 13px;
+  border: 1px solid #0f172a;
+  padding: 8px 13px;
   border-radius: var(--radius-sm);
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   font-size: 13px;
   transition: background 0.15s ease;
@@ -115,15 +132,15 @@
   background: #334155;
 }
 
-/* Lưới quầy co giãn thông minh theo số lượng quầy cấu hình */
+/* Lưới quầy co giãn thông minh trên màn hình TV lớn (1080p / 4K) */
 .tv-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
+  gap: clamp(14px, 1.2vw, 22px);
 }
 
 .tv-grid[data-cols="1"] {
-  grid-template-columns: minmax(280px, 520px);
+  grid-template-columns: minmax(320px, 560px);
   justify-content: center;
 }
 
@@ -139,7 +156,7 @@
   grid-template-columns: repeat(4, 1fr);
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1100px) {
   .tv-grid[data-cols="4"] {
     grid-template-columns: repeat(3, 1fr);
   }
@@ -164,125 +181,162 @@
 
 .tv-card {
   background: #ffffff;
-  border-radius: 14px;
-  padding: 18px 16px;
-  border: 2px solid var(--border);
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  border-top: 4px solid var(--agri-red);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 158px;
-  transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+  justify-content: space-between;
+  min-height: clamp(160px, 17vh, 230px);
+  overflow: hidden;
+  transition: background 0.2s ease, border-color 0.2s ease;
   position: relative;
   box-shadow: var(--shadow-sm);
 }
 
 .tv-card.vip-counter {
-  border-color: #fcd34d;
-  background: linear-gradient(180deg, #fffdf5 0%, #ffffff 100%);
+  border-top-color: var(--agri-gold);
+  background: #fffdf7;
 }
 
-.tv-card.calling {
-  border-color: var(--agri-red);
-  background: var(--agri-red);
-  color: #ffffff;
-  animation: pulseCall 0.78s infinite alternate;
-  z-index: 2;
+.tv-card-head {
+  padding: 12px 16px 10px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
 }
 
-@keyframes pulseCall {
-  from {
-    transform: scale(1);
-    box-shadow: 0 0 0 0 rgba(174, 28, 63, 0.5);
-  }
-  to {
-    transform: scale(1.03);
-    box-shadow: 0 0 26px 8px rgba(174, 28, 63, 0.44);
-  }
-}
-
-.tv-priority-badge {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  background: var(--agri-gold);
-  color: #ffffff;
-  font-size: 11.5px;
-  font-weight: 800;
-  padding: 3px 9px;
-  border-radius: 999px;
+.tv-card-title-group {
+  min-width: 0;
 }
 
 .tv-counter-name {
-  font-size: 18px;
-  font-weight: 900;
+  font-family: var(--font-display);
+  font-size: clamp(17px, 1.35vw, 24px);
+  font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.4px;
+  color: var(--text-dark);
 }
 
 .tv-counter-group {
-  font-size: 13px;
-  opacity: 0.84;
-  margin: 2px 0 6px;
-  text-align: center;
+  font-size: clamp(12px, 0.9vw, 15px);
+  color: var(--text-muted);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tv-card-body {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 12px 18px;
 }
 
 .tv-ticket-num {
-  font-size: 50px;
-  font-weight: 900;
+  font-family: var(--font-display);
+  font-size: clamp(48px, 4.2vw, 76px);
+  font-weight: 800;
   letter-spacing: 2px;
-  line-height: 1.08;
+  line-height: 1;
   color: var(--agri-red);
   font-variant-numeric: tabular-nums;
 }
 
+.tv-priority-badge {
+  background: var(--agri-gold);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: var(--radius-xs);
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+
+/* Trạng thái đang gọi số — Đỏ rượu vang nổi bật, chữ vàng sắc nét */
+.tv-card.calling {
+  border-color: var(--agri-dark);
+  border-top-color: #fde047;
+  background: var(--agri-red);
+  animation: pulseCall 0.9s infinite alternate;
+  z-index: 2;
+}
+
+.tv-card.calling .tv-card-head {
+  border-bottom-color: rgba(255, 255, 255, 0.22);
+}
+
+.tv-card.calling .tv-counter-name {
+  color: #ffffff;
+}
+
+.tv-card.calling .tv-counter-group {
+  color: rgba(255, 255, 255, 0.88);
+}
+
 .tv-card.calling .tv-ticket-num {
-  color: #ffeb3b;
+  color: #fde047;
+}
+
+@keyframes pulseCall {
+  from {
+    box-shadow: 0 0 0 0 rgba(174, 28, 63, 0.45);
+  }
+  to {
+    box-shadow: 0 0 0 6px rgba(174, 28, 63, 0.25);
+  }
 }
 
 /* Khu vực Banner thông báo lớn & Lịch sử 5 lượt gọi gần nhất */
 .tv-bottom-layout {
-  margin-top: 18px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .tv-banner {
   background: var(--agri-dark);
   color: #ffffff;
-  padding: 15px 22px;
-  border-radius: 12px;
-  font-size: 20px;
-  font-weight: 800;
+  padding: clamp(14px, 1.2vw, 20px) 22px;
+  border-radius: var(--radius-md);
+  font-family: var(--font-display);
+  font-size: clamp(18px, 1.5vw, 26px);
+  font-weight: 700;
   text-align: center;
-  letter-spacing: 0.3px;
-  box-shadow: var(--shadow-sm);
+  letter-spacing: 0.2px;
 }
 
 .tv-recent-panel {
   background: #ffffff;
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 12px 18px;
+  border-radius: var(--radius-md);
+  padding: 11px 16px;
   display: flex;
   align-items: center;
   gap: 14px;
   flex-wrap: wrap;
-  box-shadow: var(--shadow-sm);
 }
 
 .tv-recent-header {
+  font-family: var(--font-display);
   font-size: 13.5px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--agri-red);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
   white-space: nowrap;
 }
 
 .tv-recent-list {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
   flex: 1;
 }
@@ -290,17 +344,17 @@
 .tv-recent-chip {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   background: var(--surface-subtle);
-  border: 1.5px solid var(--border-strong);
-  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
   padding: 6px 12px;
   font-size: 14px;
 }
 
 .tv-recent-chip.latest {
   border-color: var(--agri-red);
-  background: #fff1f2;
+  background: var(--agri-red-soft);
 }
 
 .tv-recent-chip.is-priority {
@@ -309,23 +363,24 @@
 }
 
 .tv-recent-ticket {
-  font-size: 16px;
-  font-weight: 900;
+  font-family: var(--font-display);
+  font-size: 15.5px;
+  font-weight: 800;
   color: var(--agri-red);
   font-variant-numeric: tabular-nums;
 }
 
 .tv-recent-chip.is-priority .tv-recent-ticket {
-  color: #b45309;
+  color: var(--warning);
 }
 
 .tv-recent-arrow {
   color: var(--text-subtle);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .tv-recent-counter {
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-dark);
 }
 
@@ -340,7 +395,7 @@
   color: var(--text-subtle);
 }
 
-/* Chế độ Toàn màn hình chuyên dụng cho TV sảnh chờ */
+/* Chế độ Toàn màn hình chuyên dụng cho TV sảnh chờ độ phân giải cao */
 body.tv-fullscreen-active .topbar,
 body.tv-fullscreen-active .app-footer {
   display: none;
@@ -348,13 +403,25 @@ body.tv-fullscreen-active .app-footer {
 
 body.tv-fullscreen-active #view-tv {
   max-width: 100%;
-  padding: 20px 28px;
+  padding: 18px 26px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+body.tv-fullscreen-active .tv-stage {
+  flex: 1;
+}
+
+body.tv-fullscreen-active .tv-grid {
+  flex: 1;
+  align-content: stretch;
 }
 
 body.tv-fullscreen-active .tv-card {
-  min-height: 185px;
+  min-height: 195px;
 }
 
 body.tv-fullscreen-active .tv-ticket-num {
-  font-size: 60px;
+  font-size: clamp(58px, 5vw, 92px);
 }

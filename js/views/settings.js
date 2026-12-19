@@ -140,11 +140,11 @@ function buildSettingsLayout(root) {
   root.innerHTML = `
     <div class="settings-header-banner">
       <div>
-        <h2>⚙️ Trung tâm Quản trị &amp; Cấu hình Hệ thống</h2>
+        <h2>Trung tâm Quản trị &amp; Cấu hình Hệ thống</h2>
         <p>Mọi thay đổi tại đây được đồng bộ tức thì tới toàn bộ màn hình Kiosk, TV và Giao dịch viên mà không cần tải lại trang.</p>
       </div>
       <div>
-        <button type="button" id="btn-restore-factory" class="btn btn-outline btn-sm">↺ Khôi phục toàn bộ cấu hình mặc định</button>
+        <button type="button" id="btn-restore-factory" class="btn btn-outline btn-sm">Khôi phục cấu hình mặc định</button>
       </div>
     </div>
 
@@ -152,8 +152,8 @@ function buildSettingsLayout(root) {
       <!-- 1. NHẬN DIỆN THƯƠNG HIỆU & LOGO -->
       <div class="settings-card full-span">
         <div class="settings-card-head">
-          <h3>🏦 1. Nhận diện Thương hiệu &amp; Logo Đơn vị</h3>
-          <button type="button" id="btn-save-branding" class="btn btn-primary btn-sm">💾 Lưu thông tin thương hiệu</button>
+          <h3>1. Nhận diện Thương hiệu &amp; Logo Đơn vị</h3>
+          <button type="button" id="btn-save-branding" class="btn btn-primary btn-sm">Lưu thông tin thương hiệu</button>
         </div>
 
         <div class="logo-editors-grid">
@@ -172,7 +172,7 @@ function buildSettingsLayout(root) {
             </div>
             <div class="logo-actions-row">
               <label class="file-upload-btn">
-                <span>📁 Tải ảnh lên (Tự nén &lt; 80KB)</span>
+                <span>Tải ảnh lên (Tự nén &lt; 80KB)</span>
                 <input type="file" id="file-logo-bank" accept="image/*" />
               </label>
               <button type="button" id="btn-reset-logo-bank" class="btn btn-muted btn-sm">Logo gốc</button>
@@ -194,7 +194,7 @@ function buildSettingsLayout(root) {
             </div>
             <div class="logo-actions-row">
               <label class="file-upload-btn">
-                <span>📁 Tải ảnh lên (Tự nén &lt; 80KB)</span>
+                <span>Tải ảnh lên (Tự nén &lt; 80KB)</span>
                 <input type="file" id="file-logo-youth" accept="image/*" />
               </label>
               <button type="button" id="btn-reset-logo-youth" class="btn btn-muted btn-sm">Logo gốc</button>
@@ -245,8 +245,8 @@ function buildSettingsLayout(root) {
       <!-- 2. MÀU SẮC GIAO DIỆN REAL-TIME -->
       <div class="settings-card full-span">
         <div class="settings-card-head">
-          <h3>🎨 2. Tùy chỉnh Màu sắc Giao diện (Áp dụng Real-time)</h3>
-          <button type="button" id="btn-reset-theme" class="btn btn-outline btn-sm">↺ Khôi phục màu mặc định Agribank</button>
+          <h3>2. Tùy chỉnh Màu sắc Giao diện (Áp dụng Real-time)</h3>
+          <button type="button" id="btn-reset-theme" class="btn btn-outline btn-sm">Khôi phục màu mặc định Agribank</button>
         </div>
 
         <div class="theme-pickers-grid">
@@ -291,11 +291,11 @@ function buildSettingsLayout(root) {
       <!-- 3. QUẢN LÝ NHÓM HÀNG CHỜ / DỊCH VỤ (CRUD) -->
       <div class="settings-card">
         <div class="settings-card-head">
-          <h3>🗂️ 3. Quản lý Nhóm Hàng chờ / Dịch vụ</h3>
+          <h3>3. Quản lý Nhóm Hàng chờ / Dịch vụ</h3>
         </div>
 
         <form id="form-service-group" class="crud-form-box">
-          <div id="group-form-heading" class="crud-form-title">➕ Thêm nhóm dịch vụ mới</div>
+          <div id="group-form-heading" class="crud-form-title">Thêm nhóm dịch vụ mới</div>
           <div class="form-grid-2">
             <div class="form-group">
               <label for="grp-prefix-input">Đầu số (A–Z, trừ U):</label>
@@ -317,7 +317,7 @@ function buildSettingsLayout(root) {
             </label>
             <div style="display:flex; gap:8px;">
               <button type="button" id="btn-cancel-edit-group" class="btn btn-outline btn-sm" style="display:none;">Hủy sửa</button>
-              <button type="submit" id="btn-submit-group" class="btn btn-primary btn-sm">➕ Thêm nhóm</button>
+              <button type="submit" id="btn-submit-group" class="btn btn-primary btn-sm">Thêm nhóm</button>
             </div>
           </div>
         </form>
@@ -340,11 +340,11 @@ function buildSettingsLayout(root) {
       <!-- 4. QUẢN LÝ QUẦY GIAO DỊCH (CRUD) -->
       <div class="settings-card">
         <div class="settings-card-head">
-          <h3>🖥️ 4. Quản lý Quầy Giao dịch</h3>
+          <h3>4. Quản lý Quầy Giao dịch</h3>
         </div>
 
         <form id="form-counter" class="crud-form-box">
-          <div id="counter-form-heading" class="crud-form-title">➕ Thêm hoặc cập nhật Quầy giao dịch</div>
+          <div id="counter-form-heading" class="crud-form-title">Thêm hoặc cập nhật Quầy giao dịch</div>
           <div class="form-grid-2">
             <div class="form-group">
               <label for="cnt-id-input">Số thứ tự Quầy (1–99):</label>
@@ -366,7 +366,7 @@ function buildSettingsLayout(root) {
             </label>
             <div style="display:flex; gap:8px;">
               <button type="button" id="btn-cancel-edit-counter" class="btn btn-outline btn-sm" style="display:none;">Hủy sửa</button>
-              <button type="submit" id="btn-submit-counter" class="btn btn-primary btn-sm">➕ Thêm quầy</button>
+              <button type="submit" id="btn-submit-counter" class="btn btn-primary btn-sm">Thêm quầy</button>
             </div>
           </div>
         </form>
@@ -389,7 +389,7 @@ function buildSettingsLayout(root) {
       <!-- 5. BẢO MẬT PIN, SAO LƯU JSON & TRẠNG THÁI HỆ THỐNG -->
       <div class="settings-card">
         <div class="settings-card-head">
-          <h3>🔐 5. Bảo mật Mã PIN &amp; Vận hành Đầu ngày</h3>
+          <h3>5. Bảo mật Mã PIN &amp; Vận hành Đầu ngày</h3>
         </div>
 
         <form id="form-change-pin" class="crud-form-box">
@@ -406,16 +406,16 @@ function buildSettingsLayout(root) {
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
             <span style="font-size:12px; color:#64748b;">Mặc định ban đầu: <strong>1234</strong></span>
-            <button type="submit" class="btn btn-primary btn-sm">🔐 Lưu mã PIN mới</button>
+            <button type="submit" class="btn btn-primary btn-sm">Lưu mã PIN mới</button>
           </div>
         </form>
 
         <div class="crud-form-title">Công cụ vận hành &amp; Sao lưu cấu hình</div>
         <div class="system-actions-stack">
-          <button type="button" id="btn-settings-reset-day" class="btn btn-danger btn-sm">🔄 Reset số thứ tự đầu ngày</button>
-          <button type="button" id="btn-backup-json" class="btn btn-teal btn-sm">⬇️ Sao lưu cấu hình (.json)</button>
+          <button type="button" id="btn-settings-reset-day" class="btn btn-danger btn-sm">Reset số thứ tự đầu ngày</button>
+          <button type="button" id="btn-backup-json" class="btn btn-teal btn-sm">Sao lưu cấu hình (.json)</button>
           <label class="btn btn-info btn-sm" style="cursor:pointer; position:relative; overflow:hidden;">
-            <span>⬆️ Khôi phục cấu hình (.json)</span>
+            <span>Khôi phục cấu hình (.json)</span>
             <input type="file" id="file-restore-json" accept=".json,application/json" style="position:absolute; inset:0; opacity:0; cursor:pointer;" />
           </label>
         </div>
@@ -424,7 +424,7 @@ function buildSettingsLayout(root) {
       <!-- 6. TRẠNG THÁI KẾT NỐI FIREBASE RTDB -->
       <div class="settings-card">
         <div class="settings-card-head">
-          <h3>☁️ 6. Trạng thái Kết nối Đồng bộ Dữ liệu</h3>
+          <h3>6. Trạng thái Kết nối Đồng bộ Dữ liệu</h3>
         </div>
         <div id="settings-sync-status-box" class="status-info-box"></div>
       </div>
@@ -523,7 +523,7 @@ function renderGroupsAndCountersTables() {
             <td class="center"><span class="prefix-badge">${escapeHtml(g.prefix)}</span></td>
             <td>
               <strong>${escapeHtml(g.name)}</strong>
-              ${g.isVip ? '<span class="vip-tag">⭐ VIP</span>' : ''}
+              ${g.isVip ? '<span class="vip-tag">VIP</span>' : ''}
               <div style="font-size:12px; color:#64748b; margin-top:2px;">${escapeHtml(g.desc || '')}</div>
             </td>
             <td class="center" style="font-weight:700; font-size:12.5px;">${escapeHtml(assignedHint)}</td>
@@ -550,7 +550,7 @@ function renderGroupsAndCountersTables() {
           <tr>
             <td class="center">
               <strong>${escapeHtml(c.name)}</strong>
-              ${c.isVip ? '<div><span class="vip-tag">⭐ VIP</span></div>' : ''}
+              ${c.isVip ? '<div><span class="vip-tag">VIP</span></div>' : ''}
             </td>
             <td>
               <strong>Nhóm ${escapeHtml(c.group)}</strong> — ${escapeHtml(grp ? grp.name : '')}
@@ -584,11 +584,11 @@ function renderSyncStatusBox() {
   const status = getSyncStatus();
   const isFb = status.mode === 'firebase';
   const modeLabel = isFb
-    ? '☁️ Firebase Realtime Database (Đa thiết bị)'
-    : '💻 Nội bộ (LocalStorage + BroadcastChannel)';
+    ? 'Firebase Realtime Database (Đa thiết bị)'
+    : 'Nội bộ (LocalStorage + BroadcastChannel)';
   const connLabel = isFb
-    ? (status.connected ? '🟢 Đang kết nối trực tuyến' : '🟠 Đang chờ kết nối lại...')
-    : '🔵 Đồng bộ tức thì giữa các Tab trên máy này';
+    ? (status.connected ? 'Đang kết nối trực tuyến' : 'Đang chờ kết nối lại...')
+    : 'Đồng bộ tức thì giữa các Tab trên máy này';
 
   box.innerHTML = `
     <div class="status-row">
@@ -608,7 +608,7 @@ function renderSyncStatusBox() {
       <code>/${FIREBASE_ROOT_PATH}/{config, live, history}</code>
     </div>
     <div style="margin-top:10px; font-size:12px; color:#64748b;">
-      💡 <strong>Hướng dẫn triển khai nhiều máy:</strong> Mở tệp <code>js/config.js</code>, dán thông tin <code>firebaseConfig</code> từ Firebase Console (gói Spark miễn phí) và áp dụng tệp <code>firebase-rules.json</code> lên mục Rules của Realtime Database.
+      <strong>Hướng dẫn triển khai nhiều máy:</strong> Mở tệp <code>js/config.js</code>, dán thông tin <code>firebaseConfig</code> từ Firebase Console (gói Spark miễn phí) và áp dụng tệp <code>firebase-rules.json</code> lên mục Rules của Realtime Database.
     </div>
   `;
 }
@@ -634,8 +634,8 @@ function resetGroupFormMode() {
   if (nameInput) nameInput.value = '';
   if (descInput) descInput.value = '';
   if (vipInput) vipInput.checked = false;
-  if (heading) heading.textContent = '➕ Thêm nhóm dịch vụ mới';
-  if (submitBtn) submitBtn.textContent = '➕ Thêm nhóm';
+  if (heading) heading.textContent = 'Thêm nhóm dịch vụ mới';
+  if (submitBtn) submitBtn.textContent = 'Thêm nhóm';
   if (cancelBtn) cancelBtn.style.display = 'none';
 }
 
@@ -662,8 +662,8 @@ function enterEditGroupMode(prefix) {
   }
   if (descInput) descInput.value = grp.desc || '';
   if (vipInput) vipInput.checked = Boolean(grp.isVip);
-  if (heading) heading.textContent = `✏️ Đang chỉnh sửa Nhóm dịch vụ ${grp.prefix}`;
-  if (submitBtn) submitBtn.textContent = '💾 Lưu cập nhật';
+  if (heading) heading.textContent = `Đang chỉnh sửa Nhóm dịch vụ ${grp.prefix}`;
+  if (submitBtn) submitBtn.textContent = 'Lưu cập nhật';
   if (cancelBtn) cancelBtn.style.display = 'inline-flex';
 }
 
@@ -685,8 +685,8 @@ function resetCounterFormMode() {
   }
   if (labelInput) labelInput.value = '';
   if (vipInput) vipInput.checked = false;
-  if (heading) heading.textContent = '➕ Thêm hoặc cập nhật Quầy giao dịch';
-  if (submitBtn) submitBtn.textContent = '➕ Thêm quầy';
+  if (heading) heading.textContent = 'Thêm hoặc cập nhật Quầy giao dịch';
+  if (submitBtn) submitBtn.textContent = 'Thêm quầy';
   if (cancelBtn) cancelBtn.style.display = 'none';
 }
 
@@ -714,8 +714,8 @@ function enterEditCounterMode(counterId) {
     labelInput.focus();
   }
   if (vipInput) vipInput.checked = Boolean(counter.isVip);
-  if (heading) heading.textContent = `✏️ Đang chỉnh sửa ${counter.name}`;
-  if (submitBtn) submitBtn.textContent = '💾 Lưu quầy';
+  if (heading) heading.textContent = `Đang chỉnh sửa ${counter.name}`;
+  if (submitBtn) submitBtn.textContent = 'Lưu quầy';
   if (cancelBtn) cancelBtn.style.display = 'inline-flex';
 }
 
@@ -902,7 +902,7 @@ function bindSettingsEvents(root) {
         : '';
 
       const ok = await showConfirm({
-        title: `🗑️ Xóa nhóm dịch vụ ${prefix}`,
+        title: `Xóa nhóm dịch vụ ${prefix}`,
         message: `Bạn có chắc chắn muốn xóa nhóm dịch vụ đầu số ${prefix}?${warningExtra}`,
         confirmText: 'Xóa nhóm',
         danger: true
@@ -994,7 +994,7 @@ function bindSettingsEvents(root) {
         return;
       }
       const ok = await showConfirm({
-        title: `🗑️ Xóa Quầy ${counterId}`,
+        title: `Xóa Quầy ${counterId}`,
         message: `Bạn có chắc chắn muốn xóa Quầy ${counterId} khỏi bảng hiển thị TV và danh sách Giao dịch viên?`,
         confirmText: 'Xóa quầy',
         danger: true
@@ -1079,7 +1079,7 @@ function bindSettingsEvents(root) {
         throw new Error('Ảnh logo trong tệp JSON vượt quá giới hạn 80KB của gói Firebase Spark.');
       }
       const ok = await showConfirm({
-        title: '⬆️ Xác nhận Khôi phục Cấu hình',
+        title: 'Xác nhận Khôi phục Cấu hình',
         message: `Áp dụng cấu hình từ tệp "${file.name}" (${normalized.serviceGroups.length} nhóm dịch vụ, ${normalized.counters.length} quầy)?`,
         confirmText: 'Khôi phục ngay'
       });
@@ -1099,7 +1099,7 @@ function bindSettingsEvents(root) {
   // Khôi phục toàn bộ cấu hình mặc định gốc
   document.getElementById('btn-restore-factory')?.addEventListener('click', async () => {
     const ok = await showConfirm({
-      title: '↺ Khôi phục Cấu hình Mặc định Gốc',
+      title: 'Khôi phục Cấu hình Mặc định Gốc',
       message:
         'Đưa toàn bộ Thương hiệu, Màu sắc, 3 Nhóm dịch vụ (A, B, C), 9 Quầy giao dịch và Mã PIN (1234) về mặc định ban đầu?',
       confirmText: 'Khôi phục mặc định',

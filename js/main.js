@@ -309,7 +309,7 @@ async function bootstrap() {
     }
     if (lockBadge) {
       lockBadge.style.display = 'inline-flex';
-      lockBadge.textContent = `🔒 Quầy ${ui.selectedCounterId}`;
+      lockBadge.textContent = `Cố định Quầy ${ui.selectedCounterId}`;
     }
   }
 }

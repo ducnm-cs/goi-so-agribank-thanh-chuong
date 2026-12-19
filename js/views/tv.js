@@ -61,10 +61,10 @@ function updateAudioButtonUI(enabled) {
   const btn = document.getElementById('audio-toggle-btn');
   if (!btn) return;
   if (enabled) {
-    btn.textContent = '🔊 Đang BẬT giọng đọc';
+    btn.textContent = 'Đang bật giọng đọc';
     btn.classList.remove('off');
   } else {
-    btn.textContent = '🔇 Bấm để BẬT giọng đọc';
+    btn.textContent = 'Bật giọng đọc';
     btn.classList.add('off');
   }
 }
@@ -96,10 +96,16 @@ export function renderTvView() {
 
         return `
           <div class="tv-card ${counter.isVip ? 'vip-counter' : ''} ${isCalling ? 'calling' : ''}">
-            ${showPrioBadge ? '<div class="tv-priority-badge">⭐ ƯU TIÊN</div>' : ''}
-            <div class="tv-counter-name">${escapeHtml(counter.name.toUpperCase())}</div>
-            <div class="tv-counter-group">${escapeHtml(label)}</div>
-            <div class="tv-ticket-num tabular-nums">${escapeHtml(currentTicket)}</div>
+            <div class="tv-card-head">
+              <div class="tv-card-title-group">
+                <div class="tv-counter-name">${escapeHtml(counter.name.toUpperCase())}</div>
+                <div class="tv-counter-group">${escapeHtml(label)}</div>
+              </div>
+              ${showPrioBadge ? '<div class="tv-priority-badge">ƯU TIÊN</div>' : ''}
+            </div>
+            <div class="tv-card-body">
+              <div class="tv-ticket-num tabular-nums">${escapeHtml(currentTicket)}</div>
+            </div>
           </div>
         `;
       })
@@ -110,9 +116,9 @@ export function renderTvView() {
   const banner = document.getElementById('tv-banner');
   if (banner) {
     if (live.lastCall && live.lastCall.ticket) {
-      const prioTag = live.lastCall.isPriority ? '⭐ [ƯU TIÊN] ' : '';
+      const prioTag = live.lastCall.isPriority ? '[ƯU TIÊN] ' : '';
       const recallTag = live.lastCall.isRecall ? ' (Gọi lại)' : '';
-      banner.textContent = `📢 ${prioTag}Xin mời Quý khách số ${live.lastCall.ticket} đến Quầy số ${live.lastCall.counter}${recallTag} — ${live.lastCall.time || ''}`;
+      banner.textContent = `${prioTag}Xin mời Quý khách số ${live.lastCall.ticket} đến Quầy số ${live.lastCall.counter}${recallTag} — ${live.lastCall.time || ''}`;
     } else {
       banner.textContent =
         cfg.branding.tvIdleBanner ||
@@ -143,10 +149,10 @@ export function renderTvView() {
 
           return `
             <div class="${classes}">
-              <span class="tv-recent-ticket">${item.isPriority ? '⭐ ' : ''}${escapeHtml(item.ticket)}</span>
+              <span class="tv-recent-ticket">${escapeHtml(item.ticket)}</span>
               <span class="tv-recent-arrow">→</span>
               <span class="tv-recent-counter">Quầy ${escapeHtml(item.counter)}</span>
-              ${item.time ? `<span class="tv-recent-time">(${escapeHtml(item.time)})</span>` : ''}
+              ${item.time ? `<span class="tv-recent-time">${escapeHtml(item.time)}</span>` : ''}
             </div>
           `;
         })
@@ -195,7 +201,7 @@ function handleIncomingCall() {
   if (currentView === 'tv' && soundOn) {
     enqueueTicketCallAnnouncement(lastCall);
   } else if (currentView === 'tv' && !soundOn) {
-    console.info('[TV] Giọng đọc đang TẮT — hãy bấm nút "Bấm để BẬT giọng đọc" trên màn hình TV để phát loa.');
+    console.info('[TV] Giọng đọc đang TẮT — hãy bấm nút "Bật giọng đọc" trên màn hình TV để phát loa.');
   }
 }
 
@@ -221,7 +227,7 @@ function syncFullscreenUI() {
 
   const fsBtn = document.getElementById('tv-fullscreen-btn');
   if (fsBtn) {
-    fsBtn.textContent = isFs ? '✕ Thoát toàn màn hình' : '⛶ Toàn màn hình';
+    fsBtn.textContent = isFs ? 'Thoát toàn màn hình' : 'Toàn màn hình';
   }
 }
 

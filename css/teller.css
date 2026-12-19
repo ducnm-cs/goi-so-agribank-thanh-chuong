@@ -1,13 +1,15 @@
 /* ==========================================================================
-   TAB 3: GIAO DỊCH VIÊN, POP-UP GỌI SỐ NỔI & MODAL DASHBOARD THỐNG KÊ KPI
+   TAB 3: BẢNG ĐIỀU KHIỂN GIAO DỊCH VIÊN, POP-UP NỔI & MODAL THỐNG KÊ KPI
+   Bố cục nghiệp vụ sắc nét, phân cấp nút rõ ràng, không gradient, không emoji
    ========================================================================== */
 .teller-layout {
   display: grid;
-  grid-template-columns: 1fr 1.25fr;
+  grid-template-columns: 1fr 1.32fr;
   gap: 20px;
+  align-items: start;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 920px) {
   .teller-layout {
     grid-template-columns: 1fr;
   }
@@ -15,8 +17,8 @@
 
 .panel {
   background: #ffffff;
-  border-radius: 14px;
-  padding: 22px;
+  border-radius: var(--radius-md);
+  padding: 20px 22px;
   box-shadow: var(--shadow-sm);
   border: 1px solid var(--border);
 }
@@ -27,43 +29,43 @@
   align-items: center;
   gap: 8px;
   border-bottom: 1px solid var(--border);
-  padding-bottom: 9px;
+  padding-bottom: 10px;
   margin-bottom: 14px;
 }
 
 .panel h3 {
-  font-size: 18px;
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-size: 16.5px;
+  font-weight: 700;
   color: var(--agri-red);
   margin: 0;
 }
 
 .counter-lock-badge {
-  background: #fef3c7;
-  color: #92400e;
-  border: 1px solid #fde68a;
+  background: var(--warning-bg);
+  color: var(--warning);
+  border: 1px solid #fcd34d;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   padding: 3px 9px;
-  border-radius: 999px;
+  border-radius: var(--radius-xs);
   align-items: center;
-  gap: 4px;
 }
 
 .field-label {
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-muted);
   display: block;
-  margin-bottom: 6px;
+  margin-bottom: 5px;
 }
 
 .counter-select {
   width: 100%;
-  padding: 11px 12px;
-  font-size: 15px;
+  padding: 10px 12px;
+  font-size: 14.5px;
   font-weight: 700;
-  border: 2px solid var(--agri-red);
+  border: 1.5px solid var(--agri-red);
   border-radius: var(--radius-sm);
   margin-bottom: 14px;
   background: #ffffff;
@@ -71,7 +73,7 @@
 }
 
 .counter-select:disabled {
-  background: #f1f5f9;
+  background: var(--surface-subtle);
   border-color: var(--border-strong);
   cursor: not-allowed;
 }
@@ -87,8 +89,8 @@
   flex: 1;
   padding: 9px 12px;
   font-size: 14px;
-  font-weight: 600;
-  border: 1.5px solid var(--border-strong);
+  font-weight: 500;
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   color: var(--text-dark);
 }
@@ -100,45 +102,48 @@
 
 .current-box {
   background: var(--surface-subtle);
-  border: 2px dashed var(--border-strong);
-  border-radius: var(--radius-md);
-  padding: 18px;
+  border: 1px solid var(--border-strong);
+  border-top: 3px solid var(--agri-red);
+  border-radius: var(--radius-sm);
+  padding: 18px 16px;
   text-align: center;
   margin-bottom: 16px;
 }
 
 .current-box .label {
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--text-subtle);
   text-transform: uppercase;
-  font-weight: 800;
-  letter-spacing: 0.4px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
 }
 
 .current-box .number {
-  font-size: 54px;
-  font-weight: 900;
+  font-family: var(--font-display);
+  font-size: 56px;
+  font-weight: 800;
   color: var(--agri-red);
-  margin: 4px 0;
-  line-height: 1.08;
+  margin: 6px 0;
+  line-height: 1.05;
   letter-spacing: 2px;
 }
 
 .current-queue-hint {
-  font-size: 13.5px;
-  color: var(--text-subtle);
-  font-weight: 600;
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 500;
 }
 
 .priority-pill {
   display: inline-block;
   background: var(--agri-gold);
   color: #ffffff;
-  font-size: 12px;
-  font-weight: 800;
+  font-size: 11.5px;
+  font-weight: 700;
   padding: 3px 10px;
-  border-radius: 999px;
+  border-radius: var(--radius-xs);
   margin: 6px 0 2px;
+  letter-spacing: 0.4px;
 }
 
 .action-grid {
@@ -149,18 +154,21 @@
 
 .btn-call-main {
   grid-column: span 2;
-  font-size: 17px;
-  padding: 15px;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  padding: 14px 16px;
+  letter-spacing: 0.3px;
 }
 
 .key-hint {
+  font-family: var(--font-sans);
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   padding: 2px 6px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.22);
+  border-radius: var(--radius-xs);
+  background: rgba(255, 255, 255, 0.2);
   border: 1px solid rgba(255, 255, 255, 0.35);
-  margin-left: 4px;
 }
 
 .shortcut-bar {
@@ -170,11 +178,16 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   font-size: 12px;
-  color: var(--text-subtle);
+  color: var(--text-muted);
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   justify-content: center;
+}
+
+.shortcut-title {
+  font-weight: 700;
+  color: var(--text-dark);
 }
 
 /* Cột phải: Tình trạng hàng chờ toàn sảnh */
@@ -186,7 +199,7 @@
   flex-wrap: wrap;
   margin-bottom: 14px;
   border-bottom: 1px solid var(--border);
-  padding-bottom: 9px;
+  padding-bottom: 10px;
 }
 
 .teller-panel-actions {
@@ -196,39 +209,9 @@
   align-items: center;
 }
 
-.btn-pip {
-  background: #4338ca;
-  color: #ffffff;
-  padding: 8px 12px;
-  font-size: 12.5px;
-  border: none;
-  border-radius: var(--radius-sm);
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.btn-pip:hover {
-  background: #3730a3;
-}
-
-.btn-export {
-  background: var(--teal);
-  color: #ffffff;
-  padding: 8px 13px;
-  font-size: 12.5px;
-  border: none;
-  border-radius: var(--radius-sm);
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.btn-export:hover {
-  background: #115e59;
-}
-
 .queue-summary {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
   gap: 10px;
   margin-bottom: 16px;
 }
@@ -243,41 +226,44 @@
 
 .q-stat.active-group {
   border-color: var(--agri-red);
-  background: #fff5f7;
+  border-top: 3px solid var(--agri-red);
+  background: var(--agri-red-soft);
 }
 
 .q-stat strong {
   display: block;
-  font-size: 23px;
-  font-weight: 900;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 800;
   color: var(--agri-red);
+  line-height: 1.2;
 }
 
 .q-stat span {
   font-size: 12px;
-  color: var(--text-muted);
-  font-weight: 700;
+  color: var(--text-dark);
+  font-weight: 600;
 }
 
 .q-stat .sub {
   font-size: 12px;
-  color: #b45309;
-  font-weight: 700;
+  color: var(--warning);
+  font-weight: 600;
   margin-top: 3px;
 }
 
 .waiting-heading {
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 700;
   margin-bottom: 8px;
-  color: #334155;
+  color: var(--text-dark);
 }
 
 .waiting-list {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  min-height: 54px;
+  min-height: 64px;
   max-height: 220px;
   overflow-y: auto;
   padding: 12px;
@@ -287,7 +273,7 @@
 }
 
 .waiting-empty {
-  color: #94a3b8;
+  color: var(--text-subtle);
   font-size: 13px;
 }
 
@@ -295,43 +281,66 @@
   background: #ffffff;
   border: 1px solid var(--border-strong);
   padding: 6px 12px;
-  border-radius: 6px;
-  font-weight: 800;
+  border-radius: var(--radius-xs);
+  font-family: var(--font-display);
+  font-weight: 700;
   font-size: 14px;
   color: var(--text-dark);
   font-variant-numeric: tabular-nums;
 }
 
 .waiting-chip.priority {
-  background: #fef3c7;
+  background: var(--priority-bg);
   border: 1.5px solid var(--agri-gold);
-  color: #92400e;
+  color: var(--warning);
 }
 
 .mini-stats-bar {
   margin-top: 14px;
-  padding: 10px 13px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+@media (max-width: 540px) {
+  .mini-stats-bar {
+    grid-template-columns: 1fr;
+  }
+}
+
+.mini-stat-item {
   background: var(--teal-bg);
   border: 1px solid #99f6e4;
   border-radius: var(--radius-sm);
-  font-size: 13px;
-  color: #134e4a;
+  padding: 10px 12px;
   display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mini-stat-label {
+  font-size: 11.5px;
+  color: #115e59;
+  font-weight: 600;
+}
+
+.mini-stat-item strong {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 800;
+  color: #134e4a;
 }
 
 /* ================= POP-UP NỔI GỌI SỐ NHANH (KÉO THẢ ĐƯỢC) ================= */
 .floating-popup {
   position: fixed;
   right: 18px;
-  bottom: 62px;
-  width: 254px;
+  bottom: 58px;
+  width: 248px;
   background: #ffffff;
-  border: 2px solid var(--agri-red);
-  border-radius: 14px;
-  box-shadow: 0 12px 32px rgba(174, 28, 63, 0.24);
+  border: 1.5px solid var(--agri-red);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
   z-index: 900;
   overflow: hidden;
   display: none;
@@ -348,12 +357,12 @@
 .fp-header {
   background: var(--agri-red);
   color: #ffffff;
-  padding: 9px 12px;
+  padding: 8px 12px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   font-size: 12.5px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: move;
   user-select: none;
   touch-action: none;
@@ -365,20 +374,20 @@
 }
 
 .fp-icon-btn {
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.2);
   border: none;
   color: #ffffff;
   width: 22px;
   height: 22px;
-  border-radius: 5px;
+  border-radius: var(--radius-xs);
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
   line-height: 1;
 }
 
 .fp-icon-btn:hover {
-  background: rgba(255, 255, 255, 0.38);
+  background: rgba(255, 255, 255, 0.35);
 }
 
 .fp-body {
@@ -387,10 +396,10 @@
 }
 
 .fp-meta {
-  font-size: 11.5px;
-  color: var(--text-subtle);
+  font-size: 12px;
+  color: var(--text-muted);
   margin-bottom: 3px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .fp-prio-pill {
@@ -399,8 +408,9 @@
 }
 
 .fp-number {
+  font-family: var(--font-display);
   font-size: 36px;
-  font-weight: 900;
+  font-weight: 800;
   color: var(--agri-red);
   letter-spacing: 1.5px;
   line-height: 1.1;
@@ -412,10 +422,10 @@
   color: var(--teal);
   background: var(--teal-bg);
   border: 1px solid #99f6e4;
-  border-radius: 6px;
+  border-radius: var(--radius-xs);
   padding: 4px 6px;
   margin-bottom: 10px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .fp-actions {
@@ -426,7 +436,7 @@
 
 .fp-btn {
   border: none;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   padding: 9px 6px;
   font-size: 12px;
   font-weight: 700;
@@ -434,15 +444,11 @@
   cursor: pointer;
 }
 
-.fp-btn:active {
-  transform: scale(0.97);
-}
-
 .fp-btn-call {
   background: var(--agri-red);
   grid-column: span 2;
   font-size: 13px;
-  padding: 10px;
+  padding: 9px;
 }
 
 .fp-btn-call:hover {
@@ -454,7 +460,7 @@
 }
 
 .fp-btn-done {
-  background: #64748b;
+  background: #475569;
 }
 
 /* ================= MODAL DASHBOARD KPI & BẢNG XẾP LOẠI ================= */
@@ -467,7 +473,7 @@
   margin-bottom: 16px;
   background: var(--surface-subtle);
   padding: 12px 14px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border);
 }
 
@@ -480,14 +486,14 @@
 }
 
 .stats-filter-group label {
-  font-weight: 700;
+  font-weight: 600;
   font-size: 13.5px;
 }
 
 .stats-filter-group input[type="date"] {
-  padding: 7px 10px;
-  border: 1.5px solid var(--border-strong);
-  border-radius: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
   font-size: 13.5px;
   font-weight: 600;
 }
@@ -503,7 +509,7 @@
   background: var(--surface-subtle);
   border: 1px solid var(--border);
   border-top: 3px solid var(--agri-red);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   padding: 12px 14px;
   text-align: center;
 }
@@ -523,13 +529,14 @@
 .kpi-label {
   font-size: 11.5px;
   color: var(--text-subtle);
-  font-weight: 800;
+  font-weight: 700;
   text-transform: uppercase;
 }
 
 .kpi-value {
+  font-family: var(--font-display);
   font-size: 24px;
-  font-weight: 900;
+  font-weight: 800;
   color: var(--text-dark);
   margin: 4px 0;
   font-variant-numeric: tabular-nums;
@@ -543,12 +550,13 @@
 .chart-section {
   background: #ffffff;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   padding: 14px 16px;
   margin-bottom: 16px;
 }
 
 .chart-section h4 {
+  font-family: var(--font-display);
   font-size: 14px;
   color: var(--agri-red);
   margin-bottom: 10px;
@@ -564,8 +572,8 @@
 }
 
 .bar-label {
-  font-weight: 700;
-  color: #334155;
+  font-weight: 600;
+  color: var(--text-dark);
   text-align: right;
   white-space: nowrap;
   overflow: hidden;
@@ -573,35 +581,36 @@
 }
 
 .bar-track {
-  background: #f1f5f9;
-  border-radius: 999px;
-  height: 14px;
+  background: #e2e8f0;
+  border-radius: var(--radius-xs);
+  height: 12px;
   overflow: hidden;
 }
 
 .bar-fill {
-  background: linear-gradient(90deg, var(--agri-red), #e11d48);
+  background: var(--agri-red);
   height: 100%;
-  border-radius: 999px;
-  transition: width 0.3s ease;
+  border-radius: var(--radius-xs);
+  transition: width 0.25s ease;
 }
 
 .bar-fill.gold {
-  background: linear-gradient(90deg, #d97706, var(--agri-gold));
+  background: var(--agri-gold);
 }
 
 .bar-val {
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-dark);
   text-align: left;
   font-variant-numeric: tabular-nums;
 }
 
 .eval-box {
-  background: #fffbeb;
+  background: var(--priority-bg);
   border: 1px solid #fcd34d;
-  border-radius: 10px;
-  padding: 14px 16px;
+  border-left: 4px solid var(--agri-gold);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
   font-size: 13.5px;
   color: #78350f;
   line-height: 1.6;
@@ -609,6 +618,7 @@
 }
 
 .eval-box h4 {
+  font-family: var(--font-display);
   color: #92400e;
   margin-bottom: 6px;
   font-size: 14px;
@@ -619,6 +629,7 @@
 }
 
 .stats-section-title {
+  font-family: var(--font-display);
   color: var(--agri-red);
   margin-bottom: 8px;
   font-size: 14.5px;
@@ -645,7 +656,7 @@
 .stats-table th {
   background: var(--agri-red);
   color: #ffffff;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -655,10 +666,10 @@
 
 .badge-rate {
   display: inline-block;
-  padding: 3px 9px;
-  border-radius: 999px;
+  padding: 2px 8px;
+  border-radius: var(--radius-xs);
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .badge-xs { background: #dcfce7; color: #166534; }

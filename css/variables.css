@@ -1,43 +1,51 @@
 /* ==========================================================================
    BIẾN MÀU SẮC & HỆ THỐNG TOKEN GIAO DIỆN AGRIBANK CHI NHÁNH THANH CHƯƠNG
-   Cập nhật thời gian thực từ Tab Cài đặt qua document.documentElement.style
+   Phong cách ngân hàng chuẩn mực: phẳng, ít bo góc, tương phản cao, font Tiếng Việt
    ========================================================================== */
 :root {
-  /* Màu thương hiệu Agribank & Chế độ Ưu tiên */
+  /* Màu thương hiệu đỏ rượu vang Agribank & Chế độ Ưu tiên */
   --agri-red: #ae1c3f;
   --agri-dark: #7d112b;
-  --agri-gold: #f59e0b;
+  --agri-red-soft: #fdf2f4;
+  --agri-gold: #d97706;
   --priority-bg: #fffbeb;
-  --bg-light: #f4f6f9;
+  --bg-light: #f1f4f8;
 
-  /* Màu văn bản & bề mặt trung tính */
+  /* Màu bề mặt & văn bản trung tính chuẩn tương phản >= 4.5:1 */
   --surface: #ffffff;
   --surface-subtle: #f8fafc;
-  --text-dark: #1e293b;
+  --surface-hover: #f1f5f9;
+  --text-dark: #0f172a;
   --text-muted: #475569;
   --text-subtle: #64748b;
-  --border: #e2e8f0;
-  --border-strong: #cbd5e1;
+  --border: #d8e0ea;
+  --border-strong: #b8c4d4;
 
-  /* Màu trạng thái nghiệp vụ */
-  --success: #16a34a;
-  --success-bg: #ecfdf5;
+  /* Màu trạng thái nghiệp vụ (phẳng, rõ ràng, không chói) */
+  --success: #15803d;
+  --success-bg: #f0fdf4;
   --teal: #0f766e;
   --teal-bg: #f0fdfa;
   --info: #1d4ed8;
   --info-bg: #eff6ff;
-  --warning: #d97706;
-  --danger: #dc2626;
+  --warning: #b45309;
+  --warning-bg: #fffbeb;
+  --danger: #b91c1c;
   --danger-bg: #fef2f2;
 
-  /* Đổ bóng & Bo góc nhất quán */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
-  --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.09);
-  --shadow-lg: 0 20px 48px rgba(15, 23, 42, 0.22);
+  /* Bo góc tối giản, sắc nét (giảm mạnh bo tròn) */
+  --radius-xs: 3px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
 
-  /* Phông chữ chuẩn Tiếng Việt rõ dấu */
-  --font-sans: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  /* Đổ bóng nhẹ, tinh gọn */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-sm: 0 1px 4px rgba(15, 23, 42, 0.07);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.09);
+  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.18);
+
+  /* Phông chữ chuyên biệt Tiếng Việt (IBM Plex Sans + Be Vietnam Pro) */
+  --font-sans: 'IBM Plex Sans', 'Be Vietnam Pro', 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-display: 'Be Vietnam Pro', 'IBM Plex Sans', 'Segoe UI', Roboto, Arial, sans-serif;
 }

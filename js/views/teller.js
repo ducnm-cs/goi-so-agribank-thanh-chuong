@@ -126,7 +126,7 @@ export function renderTellerView() {
           <div class="q-stat ${isCurrentGroup ? 'active-group' : ''}">
             <strong class="tabular-nums">${gp + gn}</strong>
             <span>${escapeHtml(g.name)} (${escapeHtml(g.prefix)})</span>
-            <div class="sub tabular-nums">⭐ Ưu tiên: ${gp}</div>
+            <div class="sub tabular-nums">Ưu tiên: ${gp}</div>
           </div>
         `;
       })
@@ -139,7 +139,7 @@ export function renderTellerView() {
     if (pCount === 0 && nCount === 0) {
       waitingListEl.innerHTML = '<span class="waiting-empty">Chưa có khách hàng đang chờ.</span>';
     } else {
-      const pChips = pQueue.map((num) => `<span class="waiting-chip priority">⭐ ${escapeHtml(num)}</span>`);
+      const pChips = pQueue.map((num) => `<span class="waiting-chip priority">ƯU TIÊN · ${escapeHtml(num)}</span>`);
       const nChips = nQueue.map((num) => `<span class="waiting-chip">${escapeHtml(num)}</span>`);
       waitingListEl.innerHTML = [...pChips, ...nChips].join('');
     }
@@ -250,7 +250,7 @@ async function handleSaveTellerName() {
 
 export async function confirmAndResetDay() {
   const ok = await showConfirm({
-    title: '🔄 Xác nhận Reset số thứ tự đầu ngày',
+    title: 'Xác nhận Reset số thứ tự đầu ngày',
     message:
       'Đưa toàn bộ số thứ tự về 001 và xóa danh sách đang chờ hiện tại? (Cấu hình hệ thống và lịch sử thống kê các ngày vẫn được giữ nguyên)',
     confirmText: 'Reset đầu ngày',

@@ -474,14 +474,14 @@ function updateTopbarSyncBadge() {
   badge.classList.remove('online', 'offline');
   if (mode === 'firebase') {
     if (connected) {
-      badge.textContent = '☁️ Đồng bộ Firebase (Real-time)';
+      badge.textContent = 'Đồng bộ Firebase (Trực tuyến)';
       badge.classList.add('online');
     } else {
-      badge.textContent = '⚠️ Đang kết nối lại Firebase...';
+      badge.textContent = 'Đang kết nối lại Firebase...';
       badge.classList.add('offline');
     }
   } else {
-    badge.textContent = '💻 Chế độ Nội bộ (Đa tab)';
+    badge.textContent = 'Chế độ Nội bộ (Đa tab)';
   }
 }
 

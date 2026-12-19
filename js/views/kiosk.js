@@ -37,7 +37,7 @@ function setPriorityMode(enabled) {
     bar.setAttribute('aria-pressed', String(isPriorityMode));
   }
   if (sw) {
-    sw.textContent = isPriorityMode ? '⭐ Đang BẬT ƯU TIÊN' : 'Đang TẮT';
+    sw.textContent = isPriorityMode ? 'Đang BẬT ƯU TIÊN' : 'Đang TẮT';
   }
   if (grid) {
     grid.classList.toggle('priority-mode', isPriorityMode);
@@ -63,16 +63,20 @@ export function renderKioskCards() {
       const totalWait = pCount + nCount;
       const countersText = formatCountersHint(grp.prefix, cfg).toUpperCase();
       const prefixLabel = isPriorityMode
-        ? `⭐ ƯU TIÊN U${grp.prefix} • ${countersText}`
-        : `ĐẦU SỐ ${grp.prefix} • ${countersText}`;
+        ? `ƯU TIÊN U${grp.prefix}`
+        : `ĐẦU SỐ ${grp.prefix}`;
 
       return `
         <div class="kiosk-card ${grp.isVip ? 'vip' : ''}" role="button" tabindex="0" data-group-prefix="${escapeHtml(grp.prefix)}">
-          <span class="kiosk-prefix">${escapeHtml(prefixLabel)}</span>
+          <div class="kiosk-card-meta">
+            <span class="kiosk-prefix">${escapeHtml(prefixLabel)}</span>
+            <span class="kiosk-counters-tag">${escapeHtml(countersText)}</span>
+          </div>
           <div class="kiosk-title">${escapeHtml(grp.name)}</div>
-          <div class="kiosk-desc">${escapeHtml(grp.desc || 'Chạm để nhận phiếu thứ tự phục vụ')}</div>
+          <div class="kiosk-desc">${escapeHtml(grp.desc || 'Chạm để nhận phiếu số thứ tự phục vụ')}</div>
           <div class="kiosk-wait tabular-nums">
-            Đang chờ: <strong>${totalWait}</strong> khách (<span>${pCount}</span> ưu tiên)
+            <span>Đang chờ: <strong>${totalWait}</strong> khách</span>
+            <span>Ưu tiên: <strong>${pCount}</strong></span>
           </div>
         </div>
       `;
@@ -91,7 +95,7 @@ function presentIssuedTicket({ ticket, aheadCount, isPriority, group }) {
   if (toast) {
     toast.className = `ticket-toast${isPriority ? ' is-priority' : ''}`;
     toast.innerHTML = isPriority
-      ? `⭐ Đã cấp phiếu <strong>ƯU TIÊN</strong> số <strong class="issued-num-big tabular-nums">${escapeHtml(ticket)}</strong> — ${escapeHtml(group.name)} (${escapeHtml(countersHint)})`
+      ? `Đã cấp phiếu <strong>ƯU TIÊN</strong> số <strong class="issued-num-big tabular-nums">${escapeHtml(ticket)}</strong> — ${escapeHtml(group.name)} (${escapeHtml(countersHint)})`
       : `Đã cấp phiếu số <strong class="issued-num-big tabular-nums">${escapeHtml(ticket)}</strong> — ${escapeHtml(group.name)} (${escapeHtml(countersHint)})`;
     toast.style.display = 'block';
   }

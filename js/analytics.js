@@ -241,7 +241,7 @@ function renderStatsPreview() {
     </div>
 
     <div class="chart-section">
-      <h4>📈 Biểu đồ so sánh năng suất theo từng Giao dịch viên (${tellerList.length} quầy)</h4>
+      <h4>Biểu đồ so sánh năng suất theo từng Giao dịch viên (${tellerList.length} quầy)</h4>
       ${tellerList
         .map(
           (t) => `
@@ -257,7 +257,7 @@ function renderStatsPreview() {
     </div>
 
     <div class="eval-box">
-      <h4>💡 Phân tích &amp; Đánh giá hiệu suất tự động</h4>
+      <h4>Phân tích &amp; Đánh giá hiệu suất tự động</h4>
       <ul>
         ${insights.map((txt) => `<li>${txt}</li>`).join('')}
       </ul>

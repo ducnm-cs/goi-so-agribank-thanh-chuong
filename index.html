@@ -4,7 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hệ thống Gọi số Tự động - Agribank Chi nhánh Thanh Chương</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ae1c3f'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='34' font-weight='bold' text-anchor='middle' fill='%23ffffff'%3EA%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23ae1c3f'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='34' font-weight='bold' text-anchor='middle' fill='%23ffffff'%3EA%3C/text%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./css/variables.css" />
   <link rel="stylesheet" href="./css/base.css" />
   <link rel="stylesheet" href="./css/kiosk.css" />
@@ -26,7 +29,7 @@
       <div class="brand-title">
         <h1>
           <span id="brand-heading-text">AGRIBANK — Chi nhánh Thanh Chương - Nam Nghệ An</span>
-          <span id="sync-mode-badge" class="sync-badge">💻 Chế độ Nội bộ (Đa tab)</span>
+          <span id="sync-mode-badge" class="sync-badge">Chế độ Nội bộ (Đa tab)</span>
         </h1>
         <p id="brand-subtitle-text">Hệ thống Gọi số Tự động • Sản phẩm của Đoàn Thanh niên Agribank Thanh Chương</p>
       </div>
@@ -37,77 +40,81 @@
       <button type="button" class="nav-btn" data-view="tv">2. Màn hình TV</button>
       <button type="button" class="nav-btn" data-view="teller">3. Giao dịch viên</button>
       <button type="button" class="nav-btn" data-view="settings">4. Cài đặt</button>
-      <button type="button" id="nav-lock-btn" class="nav-lock-btn" title="Ẩn lại thanh chuyển tab để bảo vệ màn hình Kiosk/TV">🔒 Khóa thanh điều hướng</button>
+      <button type="button" id="nav-lock-btn" class="nav-lock-btn" title="Ẩn lại thanh chuyển tab để bảo vệ màn hình Kiosk/TV">Khóa điều hướng</button>
     </nav>
   </header>
 
   <!-- ================= TAB 1: KIOSK LẤY SỐ ================= -->
   <section id="view-kiosk" class="view-section active" aria-label="Màn hình Kiosk lấy số">
-    <div class="kiosk-header">
-      <div class="kiosk-logos">
-        <img data-brand-logo="bank" alt="Logo Agribank" />
-        <img data-brand-logo="youth" alt="Logo Đoàn Thanh niên" />
+    <div class="kiosk-shell">
+      <div class="kiosk-header">
+        <div class="kiosk-logos">
+          <img data-brand-logo="bank" alt="Logo Agribank" />
+          <img data-brand-logo="youth" alt="Logo Đoàn Thanh niên" />
+        </div>
+        <div class="youth-tag">
+          <img data-brand-logo="youth" alt="Huy hiệu Đoàn" />
+          <span id="kiosk-youth-text">Công trình Thanh niên • Đoàn Thanh niên Agribank Chi nhánh Thanh Chương</span>
+        </div>
+        <h2 id="kiosk-welcome-title">Kính chào Quý khách đến với Agribank Thanh Chương</h2>
+        <p id="kiosk-welcome-subtitle">Vui lòng chạm chọn dịch vụ cần giao dịch để nhận phiếu số thứ tự</p>
       </div>
-      <div class="youth-tag">
-        <img data-brand-logo="youth" alt="Huy hiệu Đoàn" />
-        <span id="kiosk-youth-text">Công trình Thanh niên • Đoàn Thanh niên Agribank Chi nhánh Thanh Chương</span>
+
+      <div id="priority-bar" class="priority-bar" role="button" tabindex="0" aria-pressed="false">
+        <div class="priority-bar-text">
+          <strong>DÀNH CHO KHÁCH HÀNG ƯU TIÊN</strong>
+          <span>Người cao tuổi, phụ nữ mang thai, thương binh, người khuyết tật, khách hàng VIP</span>
+        </div>
+        <div id="priority-switch" class="priority-switch">Đang TẮT</div>
       </div>
-      <h2 id="kiosk-welcome-title">Kính chào Quý khách đến với Agribank Thanh Chương</h2>
-      <p id="kiosk-welcome-subtitle">Vui lòng chạm chọn dịch vụ cần giao dịch để nhận phiếu số thứ tự</p>
-    </div>
 
-    <div id="priority-bar" class="priority-bar" role="button" tabindex="0" aria-pressed="false">
-      <div class="priority-bar-text">
-        <strong>⭐ DÀNH CHO KHÁCH HÀNG ƯU TIÊN</strong>
-        <span>Người cao tuổi, phụ nữ mang thai, thương binh, người khuyết tật, khách hàng VIP</span>
+      <div id="kiosk-grid" class="kiosk-grid"></div>
+
+      <div class="kiosk-options">
+        <label class="kiosk-print-label">
+          <input type="checkbox" id="auto-print-toggle" />
+          <span>Tự động mở hộp thoại in phiếu nhiệt K80 khi lấy số</span>
+        </label>
       </div>
-      <div id="priority-switch" class="priority-switch">Đang TẮT</div>
+
+      <div id="ticket-toast" class="ticket-toast" role="status" aria-live="polite"></div>
     </div>
-
-    <div id="kiosk-grid" class="kiosk-grid"></div>
-
-    <div class="kiosk-options">
-      <label class="kiosk-print-label">
-        <input type="checkbox" id="auto-print-toggle" />
-        <span>Tự động mở hộp thoại in phiếu nhiệt K80 khi lấy số</span>
-      </label>
-    </div>
-
-    <div id="ticket-toast" class="ticket-toast" role="status" aria-live="polite"></div>
   </section>
 
   <!-- ================= TAB 2: MÀN HÌNH TV KHU VỰC CHỜ ================= -->
   <section id="view-tv" class="view-section" aria-label="Màn hình TV hiển thị gọi số">
-    <div class="tv-topbar">
-      <div class="tv-heading-block">
-        <strong class="tv-main-title">BẢNG HIỂN THỊ SỐ THỨ TỰ TẠI QUẦY</strong>
-        <div id="tv-group-legend" class="tv-sub-legend">Đầu số U: Khách hàng ưu tiên</div>
-      </div>
-      <div class="tv-controls">
-        <div class="tv-clock tabular-nums" id="tv-clock">--:--:--</div>
-        <span class="voice-badge" title="Cố định giọng nữ miền Bắc Việt Nam">🎙️ Giọng nữ miền Bắc</span>
-        <select id="speech-rate-select" class="voice-select" title="Tốc độ đọc giọng nói">
-          <option value="0.88">🐢 Đọc chậm</option>
-          <option value="0.96" selected>⚡ Đọc chuẩn</option>
-          <option value="1.05">🚀 Đọc nhanh</option>
-        </select>
-        <button type="button" id="audio-toggle-btn" class="audio-btn off">🔇 Bấm để BẬT giọng đọc</button>
-        <button type="button" id="audio-test-btn" class="test-btn">🔔 Thử chuông &amp; giọng</button>
-        <button type="button" id="tv-fullscreen-btn" class="fullscreen-btn" title="Bật/Tắt chế độ Toàn màn hình TV">⛶ Toàn màn hình</button>
-      </div>
-    </div>
-
-    <div class="tv-grid" id="tv-grid"></div>
-
-    <div class="tv-bottom-layout">
-      <div class="tv-banner" id="tv-banner">
-        Agribank Chi nhánh Thanh Chương - Nam Nghệ An hân hạnh phục vụ Quý khách!
+    <div class="tv-stage">
+      <div class="tv-topbar">
+        <div class="tv-heading-block">
+          <strong class="tv-main-title">BẢNG HIỂN THỊ SỐ THỨ TỰ TẠI QUẦY</strong>
+          <div id="tv-group-legend" class="tv-sub-legend">Đầu số U: Khách hàng ưu tiên</div>
+        </div>
+        <div class="tv-controls">
+          <div class="tv-clock tabular-nums" id="tv-clock">--:--:--</div>
+          <span class="voice-badge" title="Ưu tiên giọng nữ Tiếng Việt">Giọng nữ miền Bắc</span>
+          <select id="speech-rate-select" class="voice-select" title="Tốc độ đọc giọng nói">
+            <option value="0.88">Đọc chậm</option>
+            <option value="0.96" selected>Đọc chuẩn</option>
+            <option value="1.05">Đọc nhanh</option>
+          </select>
+          <button type="button" id="audio-toggle-btn" class="audio-btn off">Bật giọng đọc</button>
+          <button type="button" id="audio-test-btn" class="test-btn">Thử chuông &amp; giọng</button>
+          <button type="button" id="tv-fullscreen-btn" class="fullscreen-btn" title="Bật/Tắt chế độ Toàn màn hình TV">Toàn màn hình</button>
+        </div>
       </div>
 
-      <div class="tv-recent-panel">
-        <div class="tv-recent-header">🕒 Lịch sử các lượt gọi gần nhất</div>
-        <div id="tv-recent-list" class="tv-recent-list">
-          <span class="tv-recent-empty">Chưa có lượt gọi số nào trong phiên hiện tại.</span>
+      <div class="tv-grid" id="tv-grid"></div>
+
+      <div class="tv-bottom-layout">
+        <div class="tv-banner" id="tv-banner">
+          Agribank Chi nhánh Thanh Chương - Nam Nghệ An hân hạnh phục vụ Quý khách!
+        </div>
+
+        <div class="tv-recent-panel">
+          <div class="tv-recent-header">Lượt gọi gần nhất</div>
+          <div id="tv-recent-list" class="tv-recent-list">
+            <span class="tv-recent-empty">Chưa có lượt gọi số nào trong phiên hiện tại.</span>
+          </div>
         </div>
       </div>
     </div>
@@ -116,25 +123,25 @@
   <!-- ================= TAB 3: BẢNG ĐIỀU KHIỂN GIAO DỊCH VIÊN ================= -->
   <section id="view-teller" class="view-section" aria-label="Bảng điều khiển Giao dịch viên">
     <div class="teller-layout">
-      <div class="panel">
+      <div class="panel teller-control-panel">
         <div class="teller-panel-head">
           <h3>Điều khiển Quầy giao dịch</h3>
-          <span id="counter-lock-badge" class="counter-lock-badge" style="display:none;">🔒 Cố định quầy theo URL</span>
+          <span id="counter-lock-badge" class="counter-lock-badge" style="display:none;">Cố định theo URL</span>
         </div>
 
-        <label for="counter-select" class="field-label">Chọn quầy đang làm việc:</label>
+        <label for="counter-select" class="field-label">Chọn quầy đang làm việc</label>
         <select id="counter-select" class="counter-select"></select>
 
-        <label for="teller-name-input" class="field-label">Họ tên giao dịch viên phụ trách quầy:</label>
+        <label for="teller-name-input" class="field-label">Họ tên giao dịch viên phụ trách quầy</label>
         <div class="teller-name-row">
           <input type="text" id="teller-name-input" class="teller-name-input" placeholder="Nhập họ tên GDV (VD: Nguyễn Thị Lan)..." />
-          <button type="button" id="save-teller-name-btn" class="btn btn-outline btn-sm">💾 Lưu tên</button>
+          <button type="button" id="save-teller-name-btn" class="btn btn-outline btn-sm">Lưu tên</button>
         </div>
 
         <div class="current-box">
           <div class="label">Số đang phục vụ tại quầy</div>
           <div id="teller-priority-pill" style="display:none;">
-            <span class="priority-pill">⭐ KHÁCH HÀNG ƯU TIÊN</span>
+            <span class="priority-pill">KHÁCH HÀNG ƯU TIÊN</span>
           </div>
           <div class="number tabular-nums" id="teller-current-num">---</div>
           <div class="current-queue-hint" id="teller-queue-info">Đang chờ trong nhóm: 0 khách</div>
@@ -142,51 +149,63 @@
 
         <div class="action-grid">
           <button type="button" id="btn-call-next" class="btn btn-primary btn-call-main">
-            📢 GỌI SỐ TIẾP THEO <kbd class="key-hint">F2</kbd>
+            <span>GỌI SỐ TIẾP THEO</span>
+            <kbd class="key-hint">F2</kbd>
           </button>
           <button type="button" id="btn-recall" class="btn btn-warn">
-            🔁 Gọi lại số này <kbd class="key-hint">F3</kbd>
+            <span>Gọi lại số này</span>
+            <kbd class="key-hint">F3</kbd>
           </button>
           <button type="button" id="btn-finish" class="btn btn-muted">
-            ✅ Hoàn tất / Trống quầy <kbd class="key-hint">F4</kbd>
+            <span>Hoàn tất / Trống quầy</span>
+            <kbd class="key-hint">F4</kbd>
           </button>
         </div>
 
         <div class="shortcut-bar">
-          <span>⌨️ Phím tắt nhanh:</span>
+          <span class="shortcut-title">Phím tắt:</span>
           <span><strong>F2</strong> Gọi tiếp</span>
-          <span>•</span>
+          <span>·</span>
           <span><strong>F3</strong> Gọi lại</span>
-          <span>•</span>
+          <span>·</span>
           <span><strong>F4</strong> Hoàn tất</span>
-          <span>•</span>
-          <span><strong>F8</strong> Bật/tắt Pop-up nổi</span>
+          <span>·</span>
+          <span><strong>F8</strong> Pop-up nổi</span>
         </div>
       </div>
 
-      <div class="panel">
+      <div class="panel teller-queue-panel">
         <div class="teller-right-header">
           <h3>Tình trạng hàng chờ toàn sảnh</h3>
           <div class="teller-panel-actions">
-            <button type="button" id="btn-open-popup" class="btn-pip" title="Hiện bảng gọi số thu nhỏ nổi bên góc màn hình">🪟 Hiện Pop-up gọi số</button>
-            <button type="button" id="btn-open-stats" class="btn-export">📊 Dashboard &amp; Xuất thống kê</button>
-            <button type="button" id="btn-teller-reset-day" class="btn btn-danger btn-sm">🔄 Reset đầu ngày</button>
+            <button type="button" id="btn-open-popup" class="btn btn-outline btn-sm" title="Hiện bảng gọi số thu nhỏ nổi bên góc màn hình">Pop-up gọi số</button>
+            <button type="button" id="btn-open-stats" class="btn btn-teal btn-sm">Thống kê &amp; Báo cáo</button>
+            <button type="button" id="btn-teller-reset-day" class="btn btn-danger btn-sm">Reset đầu ngày</button>
           </div>
         </div>
 
         <div id="teller-queue-summary" class="queue-summary"></div>
 
         <div class="waiting-heading">
-          Thứ tự sẽ gọi tiếp theo của nhóm hiện tại (Ưu tiên đầu số U đứng đầu):
+          Danh sách chờ của nhóm hiện tại (Ưu tiên đầu số U đứng đầu)
         </div>
         <div class="waiting-list" id="teller-waiting-list">
           <span class="waiting-empty">Chưa có khách hàng đang chờ.</span>
         </div>
 
         <div class="mini-stats-bar">
-          <span>📅 Hôm nay đã phục vụ: <strong id="mini-total-served" class="tabular-nums">0</strong> lượt</span>
-          <span>⭐ Ưu tiên: <strong id="mini-priority-served" class="tabular-nums">0</strong> lượt</span>
-          <span>⏱️ TB phục vụ: <strong id="mini-avg-service">--</strong></span>
+          <div class="mini-stat-item">
+            <span class="mini-stat-label">Đã phục vụ hôm nay</span>
+            <strong id="mini-total-served" class="tabular-nums">0</strong>
+          </div>
+          <div class="mini-stat-item">
+            <span class="mini-stat-label">Khách ưu tiên</span>
+            <strong id="mini-priority-served" class="tabular-nums">0</strong>
+          </div>
+          <div class="mini-stat-item">
+            <span class="mini-stat-label">TB thời gian phục vụ</span>
+            <strong id="mini-avg-service">--</strong>
+          </div>
         </div>
       </div>
     </div>
@@ -200,7 +219,7 @@
   <!-- ================= POP-UP NỔI GỌI SỐ NHANH CHO GIAO DỊCH VIÊN ================= -->
   <div id="floating-popup" class="floating-popup" aria-label="Pop-up gọi số nhanh">
     <div class="fp-header" id="fp-drag-handle">
-      <span>⚡ Gọi số nhanh • <span id="fp-counter-label">Quầy 1</span></span>
+      <span>Gọi số nhanh · <span id="fp-counter-label">Quầy 1</span></span>
       <div class="fp-header-btns">
         <button type="button" id="fp-minimize-btn" class="fp-icon-btn" title="Thu gọn / Mở rộng">−</button>
         <button type="button" id="fp-close-btn" class="fp-icon-btn" title="Đóng pop-up">×</button>
@@ -209,14 +228,14 @@
     <div class="fp-body">
       <div class="fp-meta" id="fp-teller-name">GDV Quầy 1</div>
       <div id="fp-priority-pill" style="display:none;">
-        <span class="priority-pill fp-prio-pill">⭐ ƯU TIÊN</span>
+        <span class="priority-pill fp-prio-pill">ƯU TIÊN</span>
       </div>
       <div class="fp-number tabular-nums" id="fp-current-num">---</div>
       <div class="fp-wait" id="fp-wait-info">Chờ: 0 khách (0 ưu tiên)</div>
       <div class="fp-actions">
-        <button type="button" id="fp-btn-call" class="fp-btn fp-btn-call">📢 GỌI SỐ TIẾP</button>
-        <button type="button" id="fp-btn-recall" class="fp-btn fp-btn-recall">🔁 Gọi lại</button>
-        <button type="button" id="fp-btn-done" class="fp-btn fp-btn-done">✅ Xong</button>
+        <button type="button" id="fp-btn-call" class="fp-btn fp-btn-call">GỌI SỐ TIẾP</button>
+        <button type="button" id="fp-btn-recall" class="fp-btn fp-btn-recall">Gọi lại</button>
+        <button type="button" id="fp-btn-done" class="fp-btn fp-btn-done">Hoàn tất</button>
       </div>
     </div>
   </div>
@@ -225,19 +244,19 @@
   <div id="stats-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="stats-modal-heading">
     <div class="modal-box">
       <div class="modal-header">
-        <h3 id="stats-modal-heading">📊 Báo cáo Thống kê Giao dịch &amp; Đánh giá Hiệu suất</h3>
+        <h3 id="stats-modal-heading">Báo cáo Thống kê Giao dịch &amp; Đánh giá Hiệu suất</h3>
         <button type="button" id="stats-modal-close" class="modal-close" aria-label="Đóng">×</button>
       </div>
       <div class="modal-body">
         <div class="modal-toolbar">
           <div class="stats-filter-group">
-            <label for="stats-date-filter">Chọn ngày báo cáo:</label>
+            <label for="stats-date-filter">Ngày báo cáo:</label>
             <input type="date" id="stats-date-filter" />
-            <button type="button" id="stats-all-dates-btn" class="btn btn-muted btn-sm">Tất cả các ngày (30 ngày gần nhất)</button>
+            <button type="button" id="stats-all-dates-btn" class="btn btn-outline btn-sm">30 ngày gần nhất</button>
           </div>
           <div class="stats-export-group">
-            <button type="button" id="btn-export-excel" class="btn btn-teal btn-sm">⬇️ Xuất file Excel (.xls)</button>
-            <button type="button" id="btn-export-csv" class="btn btn-info btn-sm">⬇️ Xuất file CSV</button>
+            <button type="button" id="btn-export-excel" class="btn btn-teal btn-sm">Xuất Excel (.xls)</button>
+            <button type="button" id="btn-export-csv" class="btn btn-info btn-sm">Xuất CSV (.csv)</button>
           </div>
         </div>
         <div id="stats-preview-content"></div>
@@ -249,7 +268,7 @@
   <div id="pin-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="pin-modal-heading">
     <div class="modal-box modal-sm">
       <div class="modal-header">
-        <h3 id="pin-modal-heading">🔐 Mở khóa Quản trị &amp; Điều hướng</h3>
+        <h3 id="pin-modal-heading">Mở khóa Quản trị &amp; Điều hướng</h3>
         <button type="button" id="pin-modal-close" class="modal-close" aria-label="Đóng">×</button>
       </div>
       <div class="modal-body">
@@ -271,9 +290,9 @@
           <button type="button" class="pin-key" data-digit="7">7</button>
           <button type="button" class="pin-key" data-digit="8">8</button>
           <button type="button" class="pin-key" data-digit="9">9</button>
-          <button type="button" class="pin-key action-clear" data-action="clear">⌫ Xóa</button>
+          <button type="button" class="pin-key action-clear" data-action="clear">Xóa</button>
           <button type="button" class="pin-key" data-digit="0">0</button>
-          <button type="button" class="pin-key action-close" data-action="close">✕ Đóng</button>
+          <button type="button" class="pin-key action-close" data-action="close">Đóng</button>
         </div>
       </div>
     </div>
@@ -311,7 +330,7 @@
     <img class="p-logo" data-brand-logo="bank" alt="Logo Agribank" />
     <div class="p-bank" id="p-bank-name">AGRIBANK</div>
     <div class="p-branch" id="p-branch-name">Chi nhánh Thanh Chương - Nam Nghệ An</div>
-    <div id="p-priority-tag" class="p-priority-tag" style="display:none;">★ KHÁCH HÀNG ƯU TIÊN ★</div>
+    <div id="p-priority-tag" class="p-priority-tag" style="display:none;">KHÁCH HÀNG ƯU TIÊN</div>
     <div class="p-service" id="p-service">GIAO DỊCH TIỀN GỬI</div>
     <div class="p-number" id="p-number">B001</div>
     <div class="p-counter-hint" id="p-counter-hint">Quầy phục vụ: Quầy 2, 3, 4, 5</div>
