@@ -35,6 +35,15 @@
             ".validate": "newData.hasChildren(['ticket', 'counter', 'date']) && newData.child('ticket').isString() && newData.child('counter').isNumber() && newData.child('date').isString()"
           }
         }
+      },
+      "ratings": {
+        "$date": {
+          ".write": true,
+          ".validate": "$date.matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)",
+          "$ratingId": {
+            ".validate": "newData.hasChildren(['counter', 'stars', 'date']) && newData.child('counter').isNumber() && newData.child('stars').isNumber() && newData.child('stars').val() >= 1 && newData.child('stars').val() <= 5 && newData.child('date').isString()"
+          }
+        }
       }
     }
   }

@@ -367,6 +367,45 @@
   gap: 6px;
 }
 
+.pin-manage-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pin-inline-input {
+  width: 112px;
+  padding: 6px 9px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text-dark);
+  background: #ffffff;
+}
+
+.pin-inline-input:focus {
+  outline: none;
+  border-color: var(--agri-red);
+}
+
+.pin-state-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--radius-xs);
+  font-size: 11.5px;
+  font-weight: 700;
+  background: #e2e8f0;
+  color: var(--text-muted);
+}
+
+.pin-state-tag.active {
+  background: var(--agri-red-soft);
+  color: var(--agri-red);
+  border: 1px solid #f5c2cd;
+}
+
 /* Khu vực Trạng thái Firebase & Backup JSON */
 .status-info-box {
   background: var(--surface-subtle);

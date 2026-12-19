@@ -8,10 +8,12 @@ import {
   getLive,
   subscribe,
   formatCountersHint,
+  getTodayKey,
   showToast
 } from '../store.js';
 
 import { issueTicket } from '../firebase-sync.js';
+import { generateQrSvg } from '../qr-code.js';
 
 const DOUBLE_TAP_LOCK_MS = 800;
 
@@ -114,6 +116,21 @@ function presentIssuedTicket({ ticket, aheadCount, isPriority, group }) {
   if (pCounterHint) pCounterHint.textContent = `Quầy phục vụ: ${countersHint}`;
   if (pTime) pTime.textContent = new Date().toLocaleString('vi-VN');
   if (pAhead) pAhead.textContent = String(aheadCount);
+
+  // Tạo mã QR dẫn thẳng tới trang đánh giá độc lập rate.html kèm mã phiếu & ngày
+  const qrBox = document.getElementById('p-qr-box');
+  if (qrBox) {
+    try {
+      const rateUrl = new URL('./rate.html', window.location.href);
+      rateUrl.searchParams.set('ticket', ticket);
+      rateUrl.searchParams.set('date', getTodayKey());
+      rateUrl.searchParams.set('group', group.prefix);
+      qrBox.innerHTML = generateQrSvg(rateUrl.toString(), 76);
+    } catch (err) {
+      console.warn('[Kiosk] Không thể tạo mã QR in phiếu:', err);
+      qrBox.innerHTML = '';
+    }
+  }
 
   // Tự động tắt chế độ Ưu tiên ngay sau khi cấp xong 1 phiếu ưu tiên
   if (isPriority) {

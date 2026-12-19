@@ -1,7 +1,128 @@
 /* ==========================================================================
-   TAB 3: BẢNG ĐIỀU KHIỂN GIAO DỊCH VIÊN, POP-UP NỔI & MODAL THỐNG KÊ KPI
+   TAB 3: MÀN HÌNH CHỌN QUẦY, ĐIỀU KHIỂN GIAO DỊCH VIÊN, POP-UP & THỐNG KÊ KPI
    Bố cục nghiệp vụ sắc nét, phân cấp nút rõ ràng, không gradient, không emoji
    ========================================================================== */
+.teller-picker-screen {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.teller-picker-header {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--agri-red);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-xs);
+}
+
+.teller-picker-header h2 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--agri-red);
+  margin-bottom: 4px;
+}
+
+.teller-picker-header p {
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+
+.teller-counter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.teller-counter-card {
+  background: #ffffff;
+  border: 1.5px solid var(--border);
+  border-top: 4px solid var(--agri-red);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: var(--shadow-xs);
+}
+
+.teller-counter-card:hover {
+  border-color: var(--agri-red);
+  background: #fffafb;
+  box-shadow: var(--shadow-md);
+}
+
+.teller-counter-card.vip {
+  border-top-color: var(--agri-gold);
+}
+
+.tcc-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.tcc-name {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-dark);
+  text-transform: uppercase;
+}
+
+.tcc-pin-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.tcc-pin-badge.has-pin {
+  background: var(--agri-red-soft);
+  border-color: #f5c2cd;
+  color: var(--agri-red);
+}
+
+.tcc-pin-badge.unlocked {
+  background: var(--success-bg);
+  border-color: #86efac;
+  color: var(--success);
+}
+
+.tcc-group {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.tcc-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-size: 12.5px;
+  color: var(--text-subtle);
+}
+
+.tcc-current-num {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--agri-red);
+}
+
 .teller-layout {
   display: grid;
   grid-template-columns: 1fr 1.32fr;
@@ -27,10 +148,18 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   border-bottom: 1px solid var(--border);
   padding-bottom: 10px;
   margin-bottom: 14px;
+}
+
+.teller-head-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .panel h3 {
@@ -188,6 +317,63 @@
 .shortcut-title {
   font-weight: 700;
   color: var(--text-dark);
+}
+
+/* Khu vực cài đặt / sửa / xóa mật khẩu PIN ngay tại quầy */
+.counter-pin-box {
+  margin-top: 14px;
+  padding: 12px 14px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.counter-pin-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+
+.counter-pin-status {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius-xs);
+  background: #e2e8f0;
+  color: var(--text-muted);
+}
+
+.counter-pin-status.protected {
+  background: var(--agri-red-soft);
+  color: var(--agri-red);
+  border: 1px solid #f5c2cd;
+}
+
+.counter-pin-form {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.counter-pin-input {
+  flex: 1;
+  min-width: 110px;
+  padding: 7px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+  color: var(--text-dark);
+}
+
+.counter-pin-input:focus {
+  outline: none;
+  border-color: var(--agri-red);
 }
 
 /* Cột phải: Tình trạng hàng chờ toàn sảnh */
@@ -526,6 +712,10 @@
   border-top-color: var(--info);
 }
 
+.kpi-card.star {
+  border-top-color: #d97706;
+}
+
 .kpi-label {
   font-size: 11.5px;
   color: var(--text-subtle);
@@ -676,3 +866,34 @@
 .badge-tot { background: #dbeafe; color: #1e40af; }
 .badge-dat { background: #fef3c7; color: #92400e; }
 .badge-cai { background: #fee2e2; color: #991b1b; }
+
+.star-score-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--radius-xs);
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+  font-weight: 700;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rating-comment-cell {
+  text-align: left !important;
+  max-width: 320px;
+  white-space: normal;
+  line-height: 1.45;
+  color: var(--text-dark);
+}
+
+.stats-empty-note {
+  font-size: 13px;
+  color: var(--text-muted);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  margin-bottom: 16px;
+}

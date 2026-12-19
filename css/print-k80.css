@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ĐỊNH DẠNG MẪU IN PHIẾU NHIỆT KHỔ K80 (78mm)
+   ĐỊNH DẠNG MẪU IN PHIẾU NHIỆT KHỔ K80 (78mm) KÈM MÃ QR ĐÁNH GIÁ Ở GÓC TRÊN
    ========================================================================== */
 #print-area {
   display: none;
@@ -32,43 +32,88 @@
     left: 0;
     top: 0;
     width: 78mm;
-    padding: 3.5mm 4mm;
+    padding: 3mm 3.5mm;
     text-align: center;
     color: #000000 !important;
     background: #ffffff !important;
     font-family: Arial, 'Segoe UI', sans-serif;
   }
 
+  /* Hàng đầu phiếu: Thương hiệu bên trái + Mã QR đánh giá ở góc trên bên phải */
+  .p-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 2.5mm;
+    border-bottom: 1px dashed #000000;
+    padding-bottom: 5px;
+    margin-bottom: 6px;
+    text-align: left;
+  }
+
+  .p-header-brand {
+    flex: 1;
+    min-width: 0;
+  }
+
   .p-logo {
-    height: 34px;
+    height: 28px;
     width: auto;
-    max-width: 62mm;
+    max-width: 44mm;
     object-fit: contain;
-    margin: 0 auto 4px;
+    margin: 0 0 3px 0;
     display: block;
   }
 
   .p-bank {
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.4px;
+    letter-spacing: 0.3px;
+    line-height: 1.2;
   }
 
   .p-branch {
-    font-size: 11.5px;
+    font-size: 10.5px;
     font-weight: 700;
-    margin-bottom: 8px;
-    border-bottom: 1px dashed #000000;
-    padding-bottom: 6px;
+    line-height: 1.3;
+    margin-top: 2px;
+  }
+
+  .p-qr-corner {
+    flex-shrink: 0;
+    text-align: center;
+    width: 21mm;
+  }
+
+  .p-qr-box {
+    width: 20mm;
+    height: 20mm;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .p-qr-box svg {
+    width: 20mm;
+    height: 20mm;
+    display: block;
+  }
+
+  .p-qr-caption {
+    font-size: 8.5px;
+    font-weight: 700;
+    margin-top: 1px;
+    line-height: 1.1;
   }
 
   .p-priority-tag {
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 900;
     border: 1.5px solid #000000;
     padding: 3px 7px;
-    margin: 6px auto;
+    margin: 5px auto;
     display: inline-block;
   }
 
@@ -82,7 +127,7 @@
   .p-number {
     font-size: 44px;
     font-weight: 900;
-    margin: 6px 0;
+    margin: 5px 0;
     letter-spacing: 2px;
     line-height: 1.05;
     font-variant-numeric: tabular-nums;

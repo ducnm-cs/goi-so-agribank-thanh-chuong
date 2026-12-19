@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Đánh giá Chất lượng Phục vụ — Agribank</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23ae1c3f'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='34' font-weight='bold' text-anchor='middle' fill='%23ffffff'%3EA%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./css/variables.css" />
+  <link rel="stylesheet" href="./css/rate.css" />
+</head>
+<body>
+  <header class="rate-header">
+    <div class="rate-header-inner">
+      <div class="rate-logo-box">
+        <img id="rate-logo-bank" alt="Logo Agribank" />
+      </div>
+      <div class="rate-brand-text">
+        <h1 id="rate-bank-name">AGRIBANK</h1>
+        <p id="rate-branch-name">Chi nhánh Thanh Chương - Nam Nghệ An</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="rate-main">
+    <!-- Trạng thái đang tải thông tin phiếu -->
+    <div id="rate-loading" class="rate-card rate-status-card">
+      <div class="rate-spinner" aria-hidden="true"></div>
+      <p>Đang tải thông tin phiếu giao dịch...</p>
+    </div>
+
+    <!-- Form đánh giá 3 phần rõ ràng dành riêng cho khách hàng -->
+    <form id="rate-form" class="rate-card" style="display:none;" novalidate>
+      <div class="rate-form-title-block">
+        <h2>Đánh giá chất lượng phục vụ</h2>
+        <p id="rate-ticket-subtitle" class="rate-ticket-subtitle">Ý kiến của Quý khách giúp chúng tôi phục vụ tốt hơn mỗi ngày.</p>
+      </div>
+
+      <!-- PHẦN 1: TÊN QUẦY ĐANG ĐÁNH GIÁ -->
+      <section class="rate-section" aria-labelledby="sec-counter-label">
+        <div class="rate-section-head">
+          <label id="sec-counter-label" class="rate-label">1. Quầy giao dịch đang đánh giá</label>
+          <button type="button" id="btn-change-counter" class="rate-link-btn" style="display:none;">Đổi quầy</button>
+        </div>
+
+        <!-- Hiển thị khi tự động nhận diện được quầy theo mã phiếu -->
+        <div id="rate-detected-counter" class="detected-counter-box" style="display:none;">
+          <div class="detected-counter-name" id="detected-counter-name">Quầy 1</div>
+          <div class="detected-counter-meta" id="detected-counter-meta">Giao dịch tiền gửi</div>
+        </div>
+
+        <!-- Hiển thị khi chưa gọi số hoặc khách muốn chọn quầy thủ công -->
+        <div id="rate-counter-selector" class="rate-counter-selector" style="display:none;">
+          <p id="rate-counter-hint" class="rate-helper-text">Vui lòng chạm chọn quầy đã phục vụ Quý khách:</p>
+          <div id="rate-counter-grid" class="rate-counter-grid"></div>
+        </div>
+      </section>
+
+      <!-- PHẦN 2: ĐÁNH GIÁ TỪ 1 ĐẾN 5 SAO -->
+      <section class="rate-section" aria-labelledby="sec-stars-label">
+        <label id="sec-stars-label" class="rate-label">2. Mức độ hài lòng của Quý khách (1–5 sao)</label>
+        <div id="rate-stars-group" class="rate-stars-group" role="radiogroup" aria-label="Chọn số sao từ 1 đến 5">
+          <button type="button" class="star-btn" data-star="1" role="radio" aria-checked="false" aria-label="1 sao - Rất chưa hài lòng">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.46 6.13 20.54l1.12-6.53L2.51 9.39l6.56-.95L12 2.5z"/></svg>
+          </button>
+          <button type="button" class="star-btn" data-star="2" role="radio" aria-checked="false" aria-label="2 sao - Chưa hài lòng">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.46 6.13 20.54l1.12-6.53L2.51 9.39l6.56-.95L12 2.5z"/></svg>
+          </button>
+          <button type="button" class="star-btn" data-star="3" role="radio" aria-checked="false" aria-label="3 sao - Bình thường">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.46 6.13 20.54l1.12-6.53L2.51 9.39l6.56-.95L12 2.5z"/></svg>
+          </button>
+          <button type="button" class="star-btn" data-star="4" role="radio" aria-checked="false" aria-label="4 sao - Hài lòng">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.46 6.13 20.54l1.12-6.53L2.51 9.39l6.56-.95L12 2.5z"/></svg>
+          </button>
+          <button type="button" class="star-btn" data-star="5" role="radio" aria-checked="false" aria-label="5 sao - Rất hài lòng">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.46 6.13 20.54l1.12-6.53L2.51 9.39l6.56-.95L12 2.5z"/></svg>
+          </button>
+        </div>
+        <div id="rate-star-caption" class="rate-star-caption">Chạm vào số sao để đánh giá</div>
+      </section>
+
+      <!-- PHẦN 3: NHẬN XÉT THÊM CỦA KHÁCH HÀNG -->
+      <section class="rate-section" aria-labelledby="sec-comment-label">
+        <label id="sec-comment-label" for="rate-comment-input" class="rate-label">3. Nhận xét thêm của Quý khách (không bắt buộc)</label>
+        <div id="rate-quick-tags" class="rate-quick-tags">
+          <button type="button" class="quick-tag-btn" data-tag="Thân thiện, nhiệt tình">Thân thiện, nhiệt tình</button>
+          <button type="button" class="quick-tag-btn" data-tag="Xử lý nhanh gọn">Xử lý nhanh gọn</button>
+          <button type="button" class="quick-tag-btn" data-tag="Hướng dẫn rõ ràng">Hướng dẫn rõ ràng</button>
+          <button type="button" class="quick-tag-btn" data-tag="Không gian sạch sẽ">Không gian sạch sẽ</button>
+          <button type="button" class="quick-tag-btn" data-tag="Chờ hơi lâu">Chờ hơi lâu</button>
+          <button type="button" class="quick-tag-btn" data-tag="Cần cải thiện thái độ">Cần cải thiện thái độ</button>
+        </div>
+        <textarea
+          id="rate-comment-input"
+          class="rate-textarea"
+          rows="3"
+          maxlength="400"
+          placeholder="Nhập thêm góp ý chi tiết nếu có..."
+        ></textarea>
+      </section>
+
+      <div id="rate-form-error" class="rate-error-box" role="alert" style="display:none;"></div>
+
+      <button type="submit" id="rate-submit-btn" class="rate-submit-btn">Gửi đánh giá</button>
+    </form>
+
+    <!-- Màn hình hoàn tất / Đã đánh giá trước đó -->
+    <div id="rate-done-card" class="rate-card rate-done-card" style="display:none;">
+      <div class="done-icon-circle" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h2 id="rate-done-title">Cảm ơn Quý khách đã đánh giá!</h2>
+      <p id="rate-done-message">Ý kiến của Quý khách đã được ghi nhận thành công.</p>
+      <div id="rate-done-summary" class="done-summary-box"></div>
+    </div>
+  </main>
+
+  <footer class="rate-footer">
+    <span id="rate-footer-text">Agribank Chi nhánh Thanh Chương — Trân trọng phục vụ Quý khách</span>
+  </footer>
+
+  <script type="module" src="./js/rate.js"></script>
+</body>
+</html>

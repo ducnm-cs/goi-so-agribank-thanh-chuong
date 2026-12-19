@@ -121,12 +121,15 @@ export function normalizeConfig(raw) {
       if (!Number.isFinite(id) || id <= 0) return null;
       const groupRaw = String(c?.group || '').trim().toUpperCase();
       const group = validPrefixes.has(groupRaw) ? groupRaw : fallbackGroup;
+      const rawPin = String(c?.pin ?? '').trim();
+      const counterPin = /^[0-9]{4}$/.test(rawPin) ? rawPin : '';
       return {
         id,
         name: String(c?.name || `Quầy ${id}`).trim(),
         group,
         customLabel: String(c?.customLabel || '').trim(),
-        isVip: Boolean(c?.isVip)
+        isVip: Boolean(c?.isVip),
+        pin: counterPin
       };
     })
     .filter(Boolean);
@@ -315,6 +318,7 @@ const state = {
     activeView: 'kiosk',
     navUnlocked: false,
     selectedCounterId: initialConfig.counters[0]?.id || 1,
+    tellerEnteredCounterId: null,
     counterLocked: false,
     autoPrint: false
   }
@@ -551,6 +555,128 @@ export function showConfirm({
     cancelBtn.addEventListener('click', onCancel);
     closeBtn?.addEventListener('click', onCancel);
     modal.addEventListener('click', onBackdrop);
+    modal.classList.add('open');
+  });
+}
+
+/**
+ * Hộp thoại xác thực mã PIN 4 chữ số dùng chung (Mở khóa quản trị, Mở khóa quầy, Reset ngày)
+ */
+export function promptPinModal({
+  title = 'Mở khóa Quản trị & Điều hướng',
+  subtitle = 'Nhập mã PIN gồm 4 chữ số để tiếp tục',
+  expectedPin = '1234',
+  errorMessage = 'Mã PIN không chính xác! Vui lòng kiểm tra và nhập lại.'
+} = {}) {
+  return new Promise((resolve) => {
+    const modal = document.getElementById('pin-modal');
+    const headingEl = document.getElementById('pin-modal-heading');
+    const subtitleEl = document.getElementById('pin-modal-subtitle');
+    const dotsContainer = document.getElementById('pin-dots');
+    const errEl = document.getElementById('pin-error');
+    const keypad = document.getElementById('pin-keypad');
+    const closeBtn = document.getElementById('pin-modal-close');
+
+    if (!modal || !keypad || !dotsContainer) {
+      resolve(false);
+      return;
+    }
+
+    let buffer = '';
+    let settled = false;
+
+    if (headingEl) headingEl.textContent = title;
+    if (subtitleEl) subtitleEl.textContent = subtitle;
+    if (errEl) errEl.textContent = '';
+
+    const renderDots = () => {
+      dotsContainer.querySelectorAll('.pin-dot').forEach((dot, idx) => {
+        const filled = idx < buffer.length;
+        dot.classList.toggle('filled', filled);
+        dot.textContent = filled ? '●' : '';
+      });
+    };
+
+    const cleanup = (result) => {
+      if (settled) return;
+      settled = true;
+      modal.classList.remove('open');
+      buffer = '';
+      renderDots();
+      keypad.removeEventListener('click', onKeypadClick);
+      closeBtn?.removeEventListener('click', onClose);
+      modal.removeEventListener('click', onBackdrop);
+      window.removeEventListener('keydown', onKeydown);
+      resolve(result);
+    };
+
+    const verifyAttempt = () => {
+      if (buffer === String(expectedPin)) {
+        cleanup(true);
+        return;
+      }
+      if (errEl) errEl.textContent = errorMessage;
+      dotsContainer.classList.remove('shake');
+      void dotsContainer.offsetWidth;
+      dotsContainer.classList.add('shake');
+      buffer = '';
+      setTimeout(renderDots, 180);
+    };
+
+    const pushDigit = (digit) => {
+      if (settled || !/^[0-9]$/.test(digit) || buffer.length >= 4) return;
+      if (errEl) errEl.textContent = '';
+      buffer += digit;
+      renderDots();
+      if (buffer.length === 4) {
+        setTimeout(verifyAttempt, 110);
+      }
+    };
+
+    const popDigit = () => {
+      if (settled || buffer.length === 0) return;
+      buffer = buffer.slice(0, -1);
+      renderDots();
+    };
+
+    const onKeypadClick = (e) => {
+      const btn = e.target.closest('.pin-key');
+      if (!btn) return;
+      if (btn.dataset.digit !== undefined) {
+        pushDigit(btn.dataset.digit);
+      } else if (btn.dataset.action === 'clear') {
+        popDigit();
+      } else if (btn.dataset.action === 'close') {
+        cleanup(false);
+      }
+    };
+
+    const onClose = () => cleanup(false);
+    const onBackdrop = (e) => {
+      if (e.target === modal) cleanup(false);
+    };
+    const onKeydown = (e) => {
+      if (settled) return;
+      if (/^[0-9]$/.test(e.key)) {
+        e.preventDefault();
+        pushDigit(e.key);
+      } else if (e.key === 'Backspace' || e.key === 'Delete') {
+        e.preventDefault();
+        popDigit();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        cleanup(false);
+      } else if (e.key === 'Enter' && buffer.length === 4) {
+        e.preventDefault();
+        verifyAttempt();
+      }
+    };
+
+    renderDots();
+    keypad.addEventListener('click', onKeypadClick);
+    closeBtn?.addEventListener('click', onClose);
+    modal.addEventListener('click', onBackdrop);
+    window.addEventListener('keydown', onKeydown);
     modal.classList.add('open');
   });
 }

@@ -25,6 +25,7 @@ export const LOCAL_STORAGE_KEYS = {
   CONFIG: 'agribank_tc_config_v4',
   LIVE: 'agribank_tc_live_v4',
   HISTORY_PREFIX: 'agribank_tc_history_v4_',
+  RATINGS_PREFIX: 'agribank_tc_ratings_v4_',
   AUDIO_PREFS: 'agribank_tc_audio_prefs_v4'
 };
 
@@ -105,15 +106,15 @@ export const DEFAULT_SERVICE_GROUPS = [
 ];
 
 export const DEFAULT_COUNTERS = [
-  { id: 1, name: 'Quầy 1', group: 'A', customLabel: '', isVip: true },
-  { id: 2, name: 'Quầy 2', group: 'B', customLabel: '', isVip: false },
-  { id: 3, name: 'Quầy 3', group: 'B', customLabel: '', isVip: false },
-  { id: 4, name: 'Quầy 4', group: 'B', customLabel: '', isVip: false },
-  { id: 5, name: 'Quầy 5', group: 'B', customLabel: '', isVip: false },
-  { id: 6, name: 'Quầy 6', group: 'C', customLabel: '', isVip: false },
-  { id: 7, name: 'Quầy 7', group: 'C', customLabel: '', isVip: false },
-  { id: 8, name: 'Quầy 8', group: 'C', customLabel: '', isVip: false },
-  { id: 9, name: 'Quầy 9', group: 'C', customLabel: '', isVip: false }
+  { id: 1, name: 'Quầy 1', group: 'A', customLabel: '', isVip: true, pin: '' },
+  { id: 2, name: 'Quầy 2', group: 'B', customLabel: '', isVip: false, pin: '' },
+  { id: 3, name: 'Quầy 3', group: 'B', customLabel: '', isVip: false, pin: '' },
+  { id: 4, name: 'Quầy 4', group: 'B', customLabel: '', isVip: false, pin: '' },
+  { id: 5, name: 'Quầy 5', group: 'B', customLabel: '', isVip: false, pin: '' },
+  { id: 6, name: 'Quầy 6', group: 'C', customLabel: '', isVip: false, pin: '' },
+  { id: 7, name: 'Quầy 7', group: 'C', customLabel: '', isVip: false, pin: '' },
+  { id: 8, name: 'Quầy 8', group: 'C', customLabel: '', isVip: false, pin: '' },
+  { id: 9, name: 'Quầy 9', group: 'C', customLabel: '', isVip: false, pin: '' }
 ];
 
 /**

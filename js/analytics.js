@@ -17,10 +17,13 @@ import {
 
 import {
   fetchHistoryByDate,
-  fetchRecentHistoryAllDays
+  fetchRecentHistoryAllDays,
+  fetchRatingsByDate,
+  fetchRecentRatingsAllDays
 } from './firebase-sync.js';
 
 let loadedHistoryRows = [];
+let loadedRatingRows = [];
 let activeDateLabel = '';
 
 function escapeHtml(str) {
@@ -32,9 +35,9 @@ function escapeHtml(str) {
 }
 
 /**
- * Tổng hợp báo cáo KPI động theo danh sách Quầy và Nhóm dịch vụ hiện tại
+ * Tổng hợp báo cáo KPI động theo danh sách Quầy, Nhóm dịch vụ và Đánh giá khách hàng
  */
-export function computeStatsReport(rows) {
+export function computeStatsReport(rows, ratingRows = []) {
   const cfg = getConfig();
   const live = getLive();
   const byTeller = {};
@@ -53,7 +56,10 @@ export function computeStatsReport(rows) {
       priority: 0,
       waitSum: 0,
       serviceSum: 0,
-      recalls: 0
+      recalls: 0,
+      ratingCount: 0,
+      starSum: 0,
+      avgStars: 0
     };
   });
 
@@ -82,7 +88,10 @@ export function computeStatsReport(rows) {
         priority: 0,
         waitSum: 0,
         serviceSum: 0,
-        recalls: 0
+        recalls: 0,
+        ratingCount: 0,
+        starSum: 0,
+        avgStars: 0
       };
     }
 
@@ -117,71 +126,134 @@ export function computeStatsReport(rows) {
     byDate[dateKey].serviceSum += Number(r.serviceSec) || 0;
   });
 
+  // Tổng hợp đánh giá sao từ khách hàng theo từng quầy
+  let totalStarSum = 0;
+  ratingRows.forEach((rt) => {
+    const cId = Number(rt.counter) || 1;
+    const stars = Math.min(5, Math.max(1, Number(rt.stars) || 0));
+    if (!stars) return;
+
+    if (!byTeller[cId]) {
+      byTeller[cId] = {
+        counter: cId,
+        counterName: `Quầy ${cId}`,
+        isVip: false,
+        tellerName: rt.tellerName || `GDV Quầy ${cId}`,
+        group: rt.group || '',
+        groupLabel: `Nhóm ${rt.group || ''}`,
+        total: 0,
+        normal: 0,
+        priority: 0,
+        waitSum: 0,
+        serviceSum: 0,
+        recalls: 0,
+        ratingCount: 0,
+        starSum: 0,
+        avgStars: 0
+      };
+    }
+
+    byTeller[cId].ratingCount += 1;
+    byTeller[cId].starSum += stars;
+    totalStarSum += stars;
+  });
+
   const tellerList = Object.values(byTeller).sort((a, b) => a.counter - b.counter);
   const activeTellers = tellerList.filter((t) => t.total > 0);
+  const ratedTellers = tellerList.filter((t) => t.ratingCount > 0);
   const grandTotal = rows.length;
+  const totalRatings = ratingRows.length;
+  const avgStarsAll = totalRatings > 0 ? totalStarSum / totalRatings : 0;
   const avgPerActive = activeTellers.length > 0 ? grandTotal / activeTellers.length : 0;
 
   tellerList.forEach((t) => {
     t.sharePct = grandTotal > 0 ? (t.total / grandTotal) * 100 : 0;
     t.avgWait = t.total > 0 ? t.waitSum / t.total : 0;
     t.avgService = t.total > 0 ? t.serviceSum / t.total : 0;
+    t.avgStars = t.ratingCount > 0 ? t.starSum / t.ratingCount : 0;
 
-    if (t.total === 0) {
+    // Xếp loại chất lượng phục vụ dựa trực tiếp trên điểm đánh giá của khách hàng
+    if (t.ratingCount > 0) {
+      if (t.avgStars >= 4.5) {
+        t.rating = 'Xuất sắc';
+        t.badgeClass = 'badge-xs';
+      } else if (t.avgStars >= 4.0) {
+        t.rating = 'Tốt';
+        t.badgeClass = 'badge-tot';
+      } else if (t.avgStars >= 3.0) {
+        t.rating = 'Đạt yêu cầu';
+        t.badgeClass = 'badge-dat';
+      } else {
+        t.rating = 'Cần cải thiện';
+        t.badgeClass = 'badge-cai';
+      }
+    } else if (t.total > 0) {
+      t.rating = 'Chưa có đánh giá';
+      t.badgeClass = '';
+    } else {
       t.rating = 'Chưa phát sinh';
       t.badgeClass = '';
-    } else if (t.total >= avgPerActive * 1.15) {
-      t.rating = 'Xuất sắc';
-      t.badgeClass = 'badge-xs';
-    } else if (t.total >= avgPerActive * 0.9) {
-      t.rating = 'Tốt';
-      t.badgeClass = 'badge-tot';
-    } else if (t.total >= avgPerActive * 0.6) {
-      t.rating = 'Đạt yêu cầu';
-      t.badgeClass = 'badge-dat';
-    } else {
-      t.rating = 'Cần cải thiện';
-      t.badgeClass = 'badge-cai';
     }
   });
 
   // Nhận xét tự động
   const insights = [];
-  if (grandTotal === 0) {
+  if (grandTotal === 0 && totalRatings === 0) {
     insights.push(
-      'Chưa có lượt giao dịch hoàn thành nào trong kỳ báo cáo đã chọn. Khi giao dịch viên bấm "Hoàn tất / Trống quầy" hoặc gọi số tiếp theo, dữ liệu sẽ tự động ghi nhận.'
+      'Chưa có lượt giao dịch hoàn thành hoặc đánh giá khách hàng nào trong kỳ báo cáo đã chọn. Khi giao dịch viên bấm "Hoàn tất / Trống quầy" hoặc khách hàng quét mã QR trên phiếu để đánh giá, dữ liệu sẽ tự động ghi nhận.'
     );
   } else {
-    const topTeller = [...activeTellers].sort((a, b) => b.total - a.total)[0];
-    const fastestTeller = [...activeTellers].sort((a, b) => a.avgService - b.avgService)[0];
-    const totalPrio = rows.filter((r) => r.isPriority).length;
-
-    const gCounts = {};
-    groupOrder.forEach((gCode) => { gCounts[gCode] = 0; });
-    rows.forEach((r) => {
-      if (r.group) gCounts[r.group] = (gCounts[r.group] || 0) + 1;
-    });
-    const topGroupEntry = Object.entries(gCounts).sort((a, b) => b[1] - a[1])[0];
-
-    insights.push(
-      `Tổng cộng có <strong>${grandTotal} lượt giao dịch</strong> hoàn thành (trong đó <strong>${totalPrio} lượt ưu tiên</strong>, chiếm ${((totalPrio / grandTotal) * 100).toFixed(1)}%).`
-    );
-    if (topTeller) {
+    if (totalRatings > 0) {
       insights.push(
-        `Quầy năng suất cao nhất: <strong>Quầy ${topTeller.counter} (${escapeHtml(topTeller.tellerName)})</strong> với <strong>${topTeller.total} lượt</strong> (${topTeller.sharePct.toFixed(1)}% toàn sảnh).`
+        `Mức độ hài lòng khách hàng đạt trung bình <strong>${avgStarsAll.toFixed(1)} / 5 sao</strong> trên tổng số <strong>${totalRatings} lượt đánh giá</strong>.`
+      );
+      const topRated = [...ratedTellers].sort(
+        (a, b) => b.avgStars - a.avgStars || b.ratingCount - a.ratingCount
+      )[0];
+      if (topRated) {
+        insights.push(
+          `Quầy được khách hàng đánh giá cao nhất: <strong>Quầy ${topRated.counter} (${escapeHtml(topRated.tellerName)})</strong> đạt <strong>${topRated.avgStars.toFixed(1)} / 5 sao</strong> (${topRated.ratingCount} lượt đánh giá).`
+        );
+      }
+      const lowRated = ratedTellers.filter((t) => t.avgStars < 3.5);
+      if (lowRated.length > 0) {
+        const names = lowRated.map((t) => `Quầy ${t.counter}`).join(', ');
+        insights.push(
+          `Cần xem lại góp ý của khách hàng tại: <strong>${escapeHtml(names)}</strong> (điểm trung bình dưới 3.5 sao).`
+        );
+      }
+    } else {
+      insights.push(
+        'Chưa có lượt đánh giá sao từ khách hàng trong kỳ báo cáo này. Khách hàng có thể quét mã QR trên phiếu số để gửi đánh giá.'
       );
     }
-    if (fastestTeller) {
+
+    if (grandTotal > 0) {
+      const topTeller = [...activeTellers].sort((a, b) => b.total - a.total)[0];
+      const totalPrio = rows.filter((r) => r.isPriority).length;
+
+      const gCounts = {};
+      groupOrder.forEach((gCode) => { gCounts[gCode] = 0; });
+      rows.forEach((r) => {
+        if (r.group) gCounts[r.group] = (gCounts[r.group] || 0) + 1;
+      });
+      const topGroupEntry = Object.entries(gCounts).sort((a, b) => b[1] - a[1])[0];
+
       insights.push(
-        `Quầy xử lý nhanh nhất: <strong>Quầy ${fastestTeller.counter} (${escapeHtml(fastestTeller.tellerName)})</strong> — trung bình <strong>${formatDurationVN(fastestTeller.avgService)}/khách</strong>.`
+        `Tổng cộng có <strong>${grandTotal} lượt giao dịch</strong> hoàn thành (trong đó <strong>${totalPrio} lượt ưu tiên</strong>, chiếm ${((totalPrio / grandTotal) * 100).toFixed(1)}%).`
       );
-    }
-    if (topGroupEntry && topGroupEntry[1] > 0) {
-      const grpObj = getGroupByPrefix(topGroupEntry[0], cfg);
-      const grpTitle = grpObj ? grpObj.name : `Nhóm ${topGroupEntry[0]}`;
-      insights.push(
-        `Nghiệp vụ tập trung lưu lượng lớn nhất: <strong>${escapeHtml(grpTitle)}</strong> (${topGroupEntry[1]} lượt, chiếm ${((topGroupEntry[1] / grandTotal) * 100).toFixed(1)}%). Nên ưu tiên điều phối hỗ trợ nhóm này trong giờ cao điểm.`
-      );
+      if (topTeller) {
+        insights.push(
+          `Quầy phục vụ nhiều lượt nhất: <strong>Quầy ${topTeller.counter} (${escapeHtml(topTeller.tellerName)})</strong> với <strong>${topTeller.total} lượt</strong> (${topTeller.sharePct.toFixed(1)}% toàn sảnh).`
+        );
+      }
+      if (topGroupEntry && topGroupEntry[1] > 0) {
+        const grpObj = getGroupByPrefix(topGroupEntry[0], cfg);
+        const grpTitle = grpObj ? grpObj.name : `Nhóm ${topGroupEntry[0]}`;
+        insights.push(
+          `Nghiệp vụ tập trung lưu lượng lớn nhất: <strong>${escapeHtml(grpTitle)}</strong> (${topGroupEntry[1]} lượt, chiếm ${((topGroupEntry[1] / grandTotal) * 100).toFixed(1)}%).`
+        );
+      }
     }
   }
 
@@ -194,7 +266,19 @@ export function computeStatsReport(rows) {
   });
 
   const dateList = Object.values(byDate).sort((a, b) => a.date.localeCompare(b.date));
-  return { tellerList, dateList, groupHeaders, grandTotal, avgPerActive, insights };
+  const sortedRatings = [...ratingRows].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+  return {
+    tellerList,
+    dateList,
+    groupHeaders,
+    grandTotal,
+    totalRatings,
+    avgStarsAll,
+    avgPerActive,
+    insights,
+    sortedRatings
+  };
 }
 
 /**
@@ -205,7 +289,17 @@ function renderStatsPreview() {
   if (!container) return;
 
   const rows = loadedHistoryRows;
-  const { tellerList, dateList, groupHeaders, grandTotal, insights } = computeStatsReport(rows);
+  const ratingRows = loadedRatingRows;
+  const {
+    tellerList,
+    dateList,
+    groupHeaders,
+    grandTotal,
+    totalRatings,
+    avgStarsAll,
+    insights,
+    sortedRatings
+  } = computeStatsReport(rows, ratingRows);
 
   const totalPrio = rows.filter((r) => r.isPriority).length;
   const avgWaitAll = grandTotal > 0
@@ -222,6 +316,11 @@ function renderStatsPreview() {
         <div class="kpi-label">Tổng lượt giao dịch</div>
         <div class="kpi-value">${grandTotal}</div>
         <div class="kpi-sub">Đã hoàn thành</div>
+      </div>
+      <div class="kpi-card star">
+        <div class="kpi-label">Hài lòng khách hàng</div>
+        <div class="kpi-value">${totalRatings ? `${avgStarsAll.toFixed(1)} / 5` : '--'}</div>
+        <div class="kpi-sub">${totalRatings} lượt đánh giá sao</div>
       </div>
       <div class="kpi-card gold">
         <div class="kpi-label">Khách ưu tiên</div>
@@ -257,20 +356,21 @@ function renderStatsPreview() {
     </div>
 
     <div class="eval-box">
-      <h4>Phân tích &amp; Đánh giá hiệu suất tự động</h4>
+      <h4>Phân tích &amp; Tổng hợp chất lượng phục vụ</h4>
       <ul>
         ${insights.map((txt) => `<li>${txt}</li>`).join('')}
       </ul>
     </div>
 
-    <h4 class="stats-section-title">1. Thống kê &amp; Xếp loại hiệu suất theo từng Giao dịch viên</h4>
+    <h4 class="stats-section-title">1. Thống kê &amp; Đánh giá chất lượng theo từng Giao dịch viên</h4>
     <div class="stats-table-wrap">
       <table class="stats-table">
         <thead>
           <tr>
             <th>Quầy</th><th>Họ tên GDV</th><th>Nhóm nghiệp vụ</th>
             <th>Tổng lượt</th><th>Thường</th><th>Ưu tiên</th>
-            <th>Tỷ trọng</th><th>TB Chờ</th><th>TB Phục vụ</th><th>Xếp loại</th>
+            <th>TB Chờ</th><th>TB Phục vụ</th>
+            <th>Lượt đánh giá</th><th>Điểm TB</th><th>Xếp loại (KH)</th>
           </tr>
         </thead>
         <tbody>
@@ -284,9 +384,10 @@ function renderStatsPreview() {
               <td><strong>${t.total}</strong></td>
               <td>${t.normal}</td>
               <td>${t.priority}</td>
-              <td>${t.sharePct.toFixed(1)}%</td>
               <td>${t.total ? formatDurationVN(t.avgWait) : '--'}</td>
               <td>${t.total ? formatDurationVN(t.avgService) : '--'}</td>
+              <td><strong>${t.ratingCount}</strong></td>
+              <td>${t.ratingCount > 0 ? `<span class="star-score-badge">${t.avgStars.toFixed(1)} / 5</span>` : '--'}</td>
               <td>${t.badgeClass ? `<span class="badge-rate ${t.badgeClass}">${t.rating}</span>` : t.rating}</td>
             </tr>`
             )
@@ -296,9 +397,10 @@ function renderStatsPreview() {
     </div>
   `;
 
+  let nextSecNo = 2;
   if (dateList.length > 0) {
     html += `
-      <h4 class="stats-section-title">2. Tổng hợp theo ngày</h4>
+      <h4 class="stats-section-title">${nextSecNo}. Tổng hợp theo ngày</h4>
       <div class="stats-table-wrap">
         <table class="stats-table">
           <thead>
@@ -329,7 +431,48 @@ function renderStatsPreview() {
         </table>
       </div>
     `;
+    nextSecNo += 1;
   }
+
+  html += `
+    <h4 class="stats-section-title">${nextSecNo}. Chi tiết Đánh giá &amp; Nhận xét của Khách hàng (${sortedRatings.length} lượt)</h4>
+    ${
+      sortedRatings.length === 0
+        ? '<p class="stats-empty-note">Chưa có lượt đánh giá nào từ khách hàng trong kỳ báo cáo này.</p>'
+        : `
+      <div class="stats-table-wrap">
+        <table class="stats-table">
+          <thead>
+            <tr>
+              <th>Ngày</th>
+              <th>Giờ</th>
+              <th>Số phiếu</th>
+              <th>Quầy</th>
+              <th>Giao dịch viên</th>
+              <th>Số sao</th>
+              <th>Nhận xét của khách hàng</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${sortedRatings
+              .map(
+                (rt) => `
+              <tr>
+                <td>${escapeHtml(rt.date || '')}</td>
+                <td>${rt.createdAt ? formatTimeShort(rt.createdAt) : '--'}</td>
+                <td><strong>${escapeHtml(rt.ticket || '--')}</strong></td>
+                <td><strong>Quầy ${Number(rt.counter) || 1}</strong></td>
+                <td style="text-align:left;">${escapeHtml(rt.tellerName || '')}</td>
+                <td><span class="star-score-badge">${Number(rt.stars) || 0} / 5</span></td>
+                <td class="rating-comment-cell">${escapeHtml(rt.comment || '—')}</td>
+              </tr>`
+              )
+              .join('')}
+          </tbody>
+        </table>
+      </div>`
+    }
+  `;
 
   container.innerHTML = html;
 }
@@ -342,10 +485,20 @@ async function loadAndRenderForDate(dateValue) {
 
   if (dateValue) {
     activeDateLabel = dateValue;
-    loadedHistoryRows = await fetchHistoryByDate(dateValue);
+    const [hist, ratings] = await Promise.all([
+      fetchHistoryByDate(dateValue),
+      fetchRatingsByDate(dateValue)
+    ]);
+    loadedHistoryRows = hist;
+    loadedRatingRows = ratings;
   } else {
     activeDateLabel = '30NgayGanNhat';
-    loadedHistoryRows = await fetchRecentHistoryAllDays(30);
+    const [hist, ratings] = await Promise.all([
+      fetchRecentHistoryAllDays(30),
+      fetchRecentRatingsAllDays(30)
+    ]);
+    loadedHistoryRows = hist;
+    loadedRatingRows = ratings;
   }
 
   renderStatsPreview();
@@ -384,9 +537,19 @@ function triggerBlobDownload(blob, filename) {
 export function exportStatsExcel() {
   const cfg = getConfig();
   const rows = loadedHistoryRows;
-  const { tellerList, dateList, groupHeaders, grandTotal, insights } = computeStatsReport(rows);
+  const ratingRows = loadedRatingRows;
+  const {
+    tellerList,
+    dateList,
+    groupHeaders,
+    grandTotal,
+    totalRatings,
+    avgStarsAll,
+    insights,
+    sortedRatings
+  } = computeStatsReport(rows, ratingRows);
   const dateLabel = activeDateLabel || getTodayKey();
-  const totalCols = Math.max(10, groupHeaders.length + 5);
+  const totalCols = Math.max(12, groupHeaders.length + 5);
 
   const doc = `
     <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
@@ -402,16 +565,17 @@ export function exportStatsExcel() {
     </style></head><body>
     <table>
       <tr><td colspan="${totalCols}" class="title">${escapeHtml((cfg.branding.bankName + ' ' + cfg.branding.branchName).toUpperCase())}</td></tr>
-      <tr><td colspan="${totalCols}" class="title">BÁO CÁO THỐNG KÊ GIAO DỊCH &amp; ĐÁNH GIÁ HIỆU SUẤT CÔNG VIỆC</td></tr>
-      <tr><td colspan="${totalCols}" class="sub">Kỳ báo cáo: ${escapeHtml(dateLabel)} | Xuất lúc: ${new Date().toLocaleString('vi-VN')} | Tổng số lượt: ${grandTotal}</td></tr>
-      <tr><td colspan="${totalCols}" class="sec">I. PHÂN TÍCH &amp; ĐÁNH GIÁ HIỆU SUẤT TỰ ĐỘNG</td></tr>
+      <tr><td colspan="${totalCols}" class="title">BÁO CÁO THỐNG KÊ GIAO DỊCH &amp; ĐÁNH GIÁ CHẤT LƯỢNG PHỤC VỤ</td></tr>
+      <tr><td colspan="${totalCols}" class="sub">Kỳ báo cáo: ${escapeHtml(dateLabel)} | Xuất lúc: ${new Date().toLocaleString('vi-VN')} | Tổng số lượt: ${grandTotal} | Đánh giá KH: ${totalRatings > 0 ? `${avgStarsAll.toFixed(1)}/5 sao (${totalRatings} lượt)` : 'Chưa có'}</td></tr>
+      <tr><td colspan="${totalCols}" class="sec">I. PHÂN TÍCH &amp; TỔNG HỢP CHẤT LƯỢNG PHỤC VỤ</td></tr>
       ${insights.map((t) => `<tr><td colspan="${totalCols}">${escapeHtml(t.replace(/<[^>]+>/g, ''))}</td></tr>`).join('')}
 
-      <tr><td colspan="${totalCols}" class="sec">II. THỐNG KÊ &amp; XẾP LOẠI HIỆU SUẤT THEO GIAO DỊCH VIÊN</td></tr>
+      <tr><td colspan="${totalCols}" class="sec">II. THỐNG KÊ &amp; XẾP LOẠI THEO GIAO DỊCH VIÊN</td></tr>
       <tr>
         <th>Quầy</th><th>Họ tên Giao dịch viên</th><th>Nhóm nghiệp vụ</th>
         <th>Tổng lượt</th><th>Khách thường</th><th>Khách ưu tiên</th>
-        <th>Tỷ trọng (%)</th><th>TB Thời gian chờ (giây)</th><th>TB Thời gian phục vụ (giây)</th><th>Xếp loại hiệu suất</th>
+        <th>Tỷ trọng (%)</th><th>TB Chờ (giây)</th><th>TB Phục vụ (giây)</th>
+        <th>Lượt đánh giá</th><th>Điểm TB (1-5 sao)</th><th>Xếp loại (theo KH)</th>
       </tr>
       ${tellerList
         .map(
@@ -426,6 +590,8 @@ export function exportStatsExcel() {
           <td class="num">${t.sharePct.toFixed(1)}%</td>
           <td class="num">${Math.round(t.avgWait)}</td>
           <td class="num">${Math.round(t.avgService)}</td>
+          <td class="num">${t.ratingCount}</td>
+          <td class="num">${t.ratingCount > 0 ? t.avgStars.toFixed(1) : '--'}</td>
           <td class="num">${t.rating}</td>
         </tr>`
         )
@@ -477,6 +643,26 @@ export function exportStatsExcel() {
         </tr>`
         )
         .join('')}
+
+      <tr><td colspan="${totalCols}" class="sec">V. CHI TIẾT ĐÁNH GIÁ &amp; NHẬN XÉT CỦA KHÁCH HÀNG</td></tr>
+      <tr>
+        <th>Ngày</th><th>Giờ</th><th>Số phiếu</th><th>Quầy</th>
+        <th>Giao dịch viên</th><th>Số sao (1-5)</th><th colspan="6">Nhận xét của khách hàng</th>
+      </tr>
+      ${sortedRatings
+        .map(
+          (rt) => `
+        <tr>
+          <td class="num">${escapeHtml(rt.date || '')}</td>
+          <td class="num">${rt.createdAt ? formatTimeShort(rt.createdAt) : '--'}</td>
+          <td class="num">${escapeHtml(rt.ticket || '--')}</td>
+          <td class="num">Quầy ${Number(rt.counter) || 1}</td>
+          <td>${escapeHtml(rt.tellerName || '')}</td>
+          <td class="num">${Number(rt.stars) || 0}</td>
+          <td colspan="6">${escapeHtml(rt.comment || '')}</td>
+        </tr>`
+        )
+        .join('')}
     </table></body></html>`;
 
   const blob = new Blob(['\uFEFF' + doc], {
@@ -492,14 +678,15 @@ export function exportStatsExcel() {
 export function exportStatsCSV() {
   const cfg = getConfig();
   const rows = loadedHistoryRows;
-  const { tellerList } = computeStatsReport(rows);
+  const ratingRows = loadedRatingRows;
+  const { tellerList, sortedRatings } = computeStatsReport(rows, ratingRows);
   const dateLabel = activeDateLabel || getTodayKey();
   const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
 
   const lines = [];
   lines.push(
     [
-      `BÁO CÁO HIỆU SUẤT THEO GIAO DỊCH VIÊN - ${cfg.branding.bankName} ${cfg.branding.branchName}`,
+      `BÁO CÁO CHẤT LƯỢNG PHỤC VỤ THEO GIAO DỊCH VIÊN - ${cfg.branding.bankName} ${cfg.branding.branchName}`,
       dateLabel
     ]
       .map(esc)
@@ -516,7 +703,9 @@ export function exportStatsCSV() {
       'Tỷ trọng (%)',
       'TB Chờ (giây)',
       'TB Phục vụ (giây)',
-      'Xếp loại'
+      'Lượt đánh giá',
+      'Điểm TB (sao)',
+      'Xếp loại (KH)'
     ]
       .map(esc)
       .join(',')
@@ -534,6 +723,8 @@ export function exportStatsCSV() {
         t.sharePct.toFixed(1),
         Math.round(t.avgWait),
         Math.round(t.avgService),
+        t.ratingCount,
+        t.ratingCount > 0 ? t.avgStars.toFixed(1) : '',
         t.rating
       ]
         .map(esc)
@@ -585,6 +776,38 @@ export function exportStatsCSV() {
     );
   });
 
+  lines.push('');
+  lines.push(['CHI TIẾT ĐÁNH GIÁ & NHẬN XÉT CỦA KHÁCH HÀNG'].map(esc).join(','));
+  lines.push(
+    [
+      'Ngày',
+      'Giờ',
+      'Số phiếu',
+      'Quầy',
+      'GDV',
+      'Số sao (1-5)',
+      'Nhận xét'
+    ]
+      .map(esc)
+      .join(',')
+  );
+
+  sortedRatings.forEach((rt) => {
+    lines.push(
+      [
+        rt.date || '',
+        rt.createdAt ? formatTimeShort(rt.createdAt) : '',
+        rt.ticket || '',
+        `Quầy ${Number(rt.counter) || 1}`,
+        rt.tellerName || '',
+        Number(rt.stars) || 0,
+        rt.comment || ''
+      ]
+        .map(esc)
+        .join(',')
+    );
+  });
+
   // Dùng '\uFEFF' và ký tự thoát '\n' chuẩn (khắc phục lỗi xuống dòng thật của file gốc)
   const blob = new Blob(['\uFEFF' + lines.join('\n')], {
     type: 'text/csv;charset=utf-8;'
@@ -597,6 +820,7 @@ export function initAnalyticsModal() {
   const modal = document.getElementById('stats-modal');
   const closeBtn = document.getElementById('stats-modal-close');
   const dateInput = document.getElementById('stats-date-filter');
+  const searchBtn = document.getElementById('stats-search-btn');
   const allDatesBtn = document.getElementById('stats-all-dates-btn');
   const excelBtn = document.getElementById('btn-export-excel');
   const csvBtn = document.getElementById('btn-export-csv');
@@ -606,8 +830,22 @@ export function initAnalyticsModal() {
     if (e.target === modal) closeStatsModal();
   });
 
-  dateInput?.addEventListener('change', () => {
-    loadAndRenderForDate(dateInput.value);
+  const handleSearchByDate = () => {
+    const selectedDate = (dateInput?.value || '').trim();
+    if (!selectedDate) {
+      showToast('Vui lòng chọn ngày báo cáo cần tìm kiếm.', 'warn');
+      dateInput?.focus();
+      return;
+    }
+    loadAndRenderForDate(selectedDate);
+  };
+
+  searchBtn?.addEventListener('click', handleSearchByDate);
+  dateInput?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleSearchByDate();
+    }
   });
 
   allDatesBtn?.addEventListener('click', () => {

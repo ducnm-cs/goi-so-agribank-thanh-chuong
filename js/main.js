@@ -9,21 +9,19 @@ import {
   setUI,
   applyThemeToDOM,
   applyGlobalBrandingToDOM,
-  showToast
+  showToast,
+  promptPinModal
 } from './store.js';
 
 import { initSync } from './firebase-sync.js';
 import { initKioskView } from './views/kiosk.js';
 import { initTvView } from './views/tv.js';
-import { initTellerView } from './views/teller.js';
+import { initTellerView, handleTellerUrlCounterEntry } from './views/teller.js';
 import { initSettingsView } from './views/settings.js';
 
 const VALID_VIEWS = ['kiosk', 'tv', 'teller', 'settings'];
 
-// Trạng thái nhập PIN mở khóa điều hướng
 let footerTapTimestamps = [];
-let pinInputBuffer = '';
-let isPinModalOpen = false;
 
 /**
  * Chuyển đổi giữa 4 phân hệ hiển thị (Kiosk | TV | Giao dịch viên | Cài đặt)
@@ -39,14 +37,14 @@ export function switchView(viewName) {
     btn.classList.toggle('active', btn.dataset.view === target);
   });
 
-  // Chỉ hiển thị Pop-up gọi số nổi khi đang ở Tab Giao dịch viên (nếu người dùng đã bật)
+  // Chỉ hiển thị Pop-up gọi số nổi khi đang ở Tab Giao dịch viên VÀ đã vào màn hình điều khiển quầy
   const popup = document.getElementById('floating-popup');
   if (popup) {
-    if (target !== 'teller') {
-      popup.classList.remove('visible');
-    } else if (popup.dataset.userOpened === 'true') {
-      popup.classList.add('visible');
-    }
+    const canShowPopup =
+      target === 'teller' &&
+      getUI().tellerEnteredCounterId !== null &&
+      popup.dataset.userOpened === 'true';
+    popup.classList.toggle('visible', canShowPopup);
   }
 
   setUI({ activeView: target });
@@ -61,7 +59,6 @@ function setNavigationUnlocked(unlocked) {
 
   if (unlocked) {
     navTabs.classList.add('unlocked');
-    // Cho phép chọn lại quầy khi quản trị viên đã mở khóa điều hướng
     const counterSelect = document.getElementById('counter-select');
     if (counterSelect && getUI().counterLocked) {
       counterSelect.disabled = false;
@@ -69,12 +66,10 @@ function setNavigationUnlocked(unlocked) {
     setUI({ navUnlocked: true });
   } else {
     navTabs.classList.remove('unlocked');
-    // Khôi phục khóa quầy nếu ban đầu được khóa qua URL ?counter=
     const counterSelect = document.getElementById('counter-select');
     if (counterSelect && getUI().counterLocked) {
       counterSelect.disabled = true;
     }
-    // Nếu đang ở Tab Cài đặt mà bấm Khóa, tự động chuyển về Tab Kiosk để an toàn
     if (getUI().activeView === 'settings') {
       switchView('kiosk');
     }
@@ -83,145 +78,34 @@ function setNavigationUnlocked(unlocked) {
 }
 
 // ============================================================================
-// CƠ CHẾ NHẤN 5 LẦN VÀO CHÂN TRANG TRONG 3 GIÂY & MODAL PIN 4 CHỮ SỐ
+// CƠ CHẾ NHẤN 5 LẦN VÀO CHÂN TRANG TRONG 3 GIÂY & MODAL PIN QUẢN TRỊ
 // ============================================================================
 
-function renderPinDots() {
-  const dots = document.querySelectorAll('#pin-dots .pin-dot');
-  dots.forEach((dot, idx) => {
-    const hasChar = idx < pinInputBuffer.length;
-    dot.classList.toggle('filled', hasChar);
-    dot.textContent = hasChar ? '●' : '';
-  });
-}
-
-function openPinModal() {
-  const modal = document.getElementById('pin-modal');
-  const errEl = document.getElementById('pin-error');
-  if (!modal) return;
-
-  pinInputBuffer = '';
-  isPinModalOpen = true;
-  if (errEl) errEl.textContent = '';
-  renderPinDots();
-  modal.classList.add('open');
-}
-
-function closePinModal() {
-  const modal = document.getElementById('pin-modal');
-  if (!modal) return;
-
-  isPinModalOpen = false;
-  pinInputBuffer = '';
-  renderPinDots();
-  modal.classList.remove('open');
-}
-
-function verifyPinAttempt() {
-  const currentPin = String(getConfig().pin || '1234');
-  const errEl = document.getElementById('pin-error');
-  const dotsContainer = document.getElementById('pin-dots');
-
-  if (pinInputBuffer === currentPin) {
-    closePinModal();
-    setNavigationUnlocked(true);
-    showToast('Đã mở khóa thanh điều hướng quản trị.', 'success');
-    return;
-  }
-
-  // Báo lỗi khi nhập sai mã PIN
-  if (errEl) {
-    errEl.textContent = 'Mã PIN không chính xác! Vui lòng kiểm tra và nhập lại.';
-  }
-  if (dotsContainer) {
-    dotsContainer.classList.remove('shake');
-    // Kích hoạt lại hiệu ứng rung cảnh báo
-    void dotsContainer.offsetWidth;
-    dotsContainer.classList.add('shake');
-  }
-  pinInputBuffer = '';
-  setTimeout(renderPinDots, 180);
-}
-
-function handlePinDigit(digit) {
-  if (!isPinModalOpen || !/^[0-9]$/.test(digit)) return;
-  if (pinInputBuffer.length >= 4) return;
-
-  const errEl = document.getElementById('pin-error');
-  if (errEl) errEl.textContent = '';
-
-  pinInputBuffer += digit;
-  renderPinDots();
-
-  if (pinInputBuffer.length === 4) {
-    setTimeout(verifyPinAttempt, 110);
-  }
-}
-
-function handlePinBackspace() {
-  if (!isPinModalOpen || pinInputBuffer.length === 0) return;
-  pinInputBuffer = pinInputBuffer.slice(0, -1);
-  renderPinDots();
-}
-
-function initSecretUnlockAndPinModal() {
+function initSecretUnlockAndNavigation() {
   const footer = document.getElementById('app-footer');
-  const modal = document.getElementById('pin-modal');
-  const closeBtn = document.getElementById('pin-modal-close');
-  const keypad = document.getElementById('pin-keypad');
   const lockBtn = document.getElementById('nav-lock-btn');
 
   // Nhấn 5 lần liên tiếp trong vòng 3 giây vào .app-footer
   if (footer) {
-    footer.addEventListener('click', () => {
+    footer.addEventListener('click', async () => {
       const now = Date.now();
       footerTapTimestamps = footerTapTimestamps.filter((ts) => now - ts <= 3000);
       footerTapTimestamps.push(now);
 
       if (footerTapTimestamps.length >= 5) {
         footerTapTimestamps = [];
-        openPinModal();
+        const verified = await promptPinModal({
+          title: 'Mở khóa Quản trị & Điều hướng',
+          subtitle: 'Nhập mã PIN Quản trị gồm 4 chữ số để hiển thị thanh chuyển đổi phân hệ',
+          expectedPin: String(getConfig().pin || '1234')
+        });
+        if (verified) {
+          setNavigationUnlocked(true);
+          showToast('Đã mở khóa thanh điều hướng quản trị.', 'success');
+        }
       }
     });
   }
-
-  // Sự kiện bàn phím số ảo cảm ứng
-  if (keypad) {
-    keypad.addEventListener('click', (e) => {
-      const btn = e.target.closest('.pin-key');
-      if (!btn) return;
-      if (btn.dataset.digit !== undefined) {
-        handlePinDigit(btn.dataset.digit);
-      } else if (btn.dataset.action === 'clear') {
-        handlePinBackspace();
-      } else if (btn.dataset.action === 'close') {
-        closePinModal();
-      }
-    });
-  }
-
-  closeBtn?.addEventListener('click', closePinModal);
-  modal?.addEventListener('click', (e) => {
-    if (e.target === modal) closePinModal();
-  });
-
-  // Hỗ trợ gõ phím số trên bàn phím vật lý máy tính
-  window.addEventListener('keydown', (e) => {
-    if (!isPinModalOpen) return;
-    if (/^[0-9]$/.test(e.key)) {
-      e.preventDefault();
-      handlePinDigit(e.key);
-    } else if (e.key === 'Backspace' || e.key === 'Delete') {
-      e.preventDefault();
-      handlePinBackspace();
-    } else if (e.key === 'Escape') {
-      e.preventDefault();
-      closePinModal();
-    } else if (e.key === 'Enter' && pinInputBuffer.length === 4) {
-      e.preventDefault();
-      verifyPinAttempt();
-    }
-  });
 
   // Sự kiện chuyển tab và nút Khóa thanh điều hướng
   document.getElementById('nav-tabs')?.addEventListener('click', (e) => {
@@ -245,6 +129,13 @@ function initSecretUnlockAndPinModal() {
 function applyUrlParameters() {
   const params = new URLSearchParams(window.location.search);
   const viewParam = (params.get('view') || '').trim().toLowerCase();
+
+  // Nếu mở đường dẫn ?view=rate, chuyển hướng ngay sang trang đánh giá độc lập cho khách hàng
+  if (viewParam === 'rate') {
+    window.location.replace(`./rate.html${window.location.search}`);
+    return;
+  }
+
   const counterParam = (params.get('counter') || '').trim();
   const autoPrintParam = (params.get('autoprint') || '').trim();
 
@@ -276,15 +167,13 @@ function applyUrlParameters() {
 // ============================================================================
 
 async function bootstrap() {
-  // Áp dụng cấu hình mặc định ngay khi DOM sẵn sàng để không nhấp nháy màu/logo
   const cfg = getConfig();
   applyThemeToDOM(cfg.theme);
   applyGlobalBrandingToDOM(cfg.branding);
 
-  initSecretUnlockAndPinModal();
+  initSecretUnlockAndNavigation();
   applyUrlParameters();
 
-  // Khởi tạo các phân hệ giao diện
   initKioskView();
   initTvView();
   initTellerView();
@@ -293,24 +182,10 @@ async function bootstrap() {
   // Bắt đầu đồng bộ dữ liệu (Firebase RTDB hoặc Nội bộ)
   await initSync();
 
-  // Áp dụng lại tham số counter sau khi tải xong config từ Firebase/LocalStorage
+  // Nếu mở trực tiếp qua ?view=teller&counter=X, tự động xử lý mở khóa quầy (yêu cầu PIN nếu quầy có mật khẩu)
   const ui = getUI();
-  if (ui.counterLocked) {
-    const sel = document.getElementById('counter-select');
-    const lockBadge = document.getElementById('counter-lock-badge');
-    if (sel) {
-      const exists = Array.from(sel.options).some((opt) => opt.value === String(ui.selectedCounterId));
-      if (exists) {
-        sel.value = String(ui.selectedCounterId);
-      }
-      if (!ui.navUnlocked) {
-        sel.disabled = true;
-      }
-    }
-    if (lockBadge) {
-      lockBadge.style.display = 'inline-flex';
-      lockBadge.textContent = `Cố định Quầy ${ui.selectedCounterId}`;
-    }
+  if (ui.activeView === 'teller' && ui.counterLocked && ui.selectedCounterId) {
+    handleTellerUrlCounterEntry(ui.selectedCounterId);
   }
 }
 

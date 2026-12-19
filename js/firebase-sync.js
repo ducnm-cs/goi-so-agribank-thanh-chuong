@@ -31,6 +31,7 @@ let fbDb = null;        // Đối tượng Firebase Database
 let configRef = null;
 let liveRef = null;
 let historyRootRef = null;
+let ratingsRootRef = null;
 let isUsingFirebase = false;
 let liveCacheReady = false;
 let broadcastChannel = null;
@@ -141,6 +142,7 @@ export async function initSync() {
     configRef = dbMod.ref(fbDb, `${FIREBASE_ROOT_PATH}/config`);
     liveRef = dbMod.ref(fbDb, `${FIREBASE_ROOT_PATH}/live`);
     historyRootRef = dbMod.ref(fbDb, `${FIREBASE_ROOT_PATH}/history`);
+    ratingsRootRef = dbMod.ref(fbDb, `${FIREBASE_ROOT_PATH}/ratings`);
     isUsingFirebase = true;
 
     setSyncStatus({
@@ -753,4 +755,68 @@ export async function fetchRecentHistoryAllDays(maxDays = 30) {
     // Bỏ qua lỗi truy cập storage
   }
   return allRows.sort((a, b) => (a.calledAt || 0) - (b.calledAt || 0));
+}
+
+// ============================================================================
+// ĐỌC DỮ LIỆU ĐÁNH GIÁ KHÁCH HÀNG (NHÁNH ratings/YYYY-MM-DD/) THEO YÊU CẦU
+// ============================================================================
+
+export async function fetchRatingsByDate(dateKey) {
+  if (!dateKey) return [];
+
+  if (isUsingFirebase && fbApi && fbDb) {
+    try {
+      const dayRef = fbApi.ref(fbDb, `${FIREBASE_ROOT_PATH}/ratings/${dateKey}`);
+      const snap = await fbApi.get(dayRef);
+      const val = snap.val();
+      if (!val || typeof val !== 'object') return [];
+      return Object.values(val).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    } catch (err) {
+      console.error('[Firebase] Lỗi tải đánh giá theo ngày:', err);
+      return [];
+    }
+  }
+
+  const storageKey = LOCAL_STORAGE_KEYS.RATINGS_PREFIX + dateKey;
+  const saved = readLocalJSON(storageKey, {});
+  return Object.values(saved).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+}
+
+export async function fetchRecentRatingsAllDays(maxDays = 30) {
+  if (isUsingFirebase && fbApi && ratingsRootRef) {
+    try {
+      const q = fbApi.query(ratingsRootRef, fbApi.limitToLast(maxDays));
+      const snap = await fbApi.get(q);
+      const val = snap.val();
+      if (!val || typeof val !== 'object') return [];
+      const allRatings = [];
+      Object.values(val).forEach((dayBucket) => {
+        if (dayBucket && typeof dayBucket === 'object') {
+          Object.values(dayBucket).forEach((rec) => {
+            if (rec && rec.stars) allRatings.push(rec);
+          });
+        }
+      });
+      return allRatings.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    } catch (err) {
+      console.error('[Firebase] Lỗi tải tổng hợp đánh giá:', err);
+      return [];
+    }
+  }
+
+  const allRatings = [];
+  try {
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith(LOCAL_STORAGE_KEYS.RATINGS_PREFIX)) {
+        const dayObj = readLocalJSON(key, {});
+        Object.values(dayObj).forEach((rec) => {
+          if (rec && rec.stars) allRatings.push(rec);
+        });
+      }
+    }
+  } catch {
+    // Bỏ qua lỗi đọc storage
+  }
+  return allRatings.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 }

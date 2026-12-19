@@ -386,10 +386,34 @@ function buildSettingsLayout(root) {
         </div>
       </div>
 
-      <!-- 5. BẢO MẬT PIN, SAO LƯU JSON & TRẠNG THÁI HỆ THỐNG -->
+      <!-- 5. QUẢN LÝ MẬT KHẨU TỪNG QUẦY GIAO DỊCH -->
+      <div class="settings-card full-span">
+        <div class="settings-card-head">
+          <h3>5. Quản lý Mật khẩu từng Quầy Giao dịch</h3>
+          <button type="button" id="btn-clear-all-counter-pins" class="btn btn-outline btn-sm">Xóa mật khẩu tất cả quầy</button>
+        </div>
+        <p style="font-size:13px; color:#475569; margin-bottom:12px;">
+          Mặc định các quầy không có mật khẩu. Quản trị viên có thể đặt mới, đổi hoặc xóa mã PIN 4 chữ số của bất kỳ quầy nào tại đây (hỗ trợ cấp lại khi nhân viên quên mật khẩu).
+        </p>
+        <div class="crud-table-wrap">
+          <table class="crud-table">
+            <thead>
+              <tr>
+                <th class="center">Quầy</th>
+                <th>Nhóm nghiệp vụ</th>
+                <th class="center">Trạng thái mật khẩu</th>
+                <th>Đặt / Đổi mã PIN (4 chữ số)</th>
+              </tr>
+            </thead>
+            <tbody id="settings-counter-pins-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 6. BẢO MẬT PIN QUẢN TRỊ & VẬN HÀNH ĐẦU NGÀY -->
       <div class="settings-card">
         <div class="settings-card-head">
-          <h3>5. Bảo mật Mã PIN &amp; Vận hành Đầu ngày</h3>
+          <h3>6. Bảo mật Mã PIN Quản trị &amp; Vận hành Đầu ngày</h3>
         </div>
 
         <form id="form-change-pin" class="crud-form-box">
@@ -421,10 +445,10 @@ function buildSettingsLayout(root) {
         </div>
       </div>
 
-      <!-- 6. TRẠNG THÁI KẾT NỐI FIREBASE RTDB -->
+      <!-- 7. TRẠNG THÁI KẾT NỐI FIREBASE RTDB -->
       <div class="settings-card">
         <div class="settings-card-head">
-          <h3>6. Trạng thái Kết nối Đồng bộ Dữ liệu</h3>
+          <h3>7. Trạng thái Kết nối Đồng bộ Dữ liệu</h3>
         </div>
         <div id="settings-sync-status-box" class="status-info-box"></div>
       </div>
@@ -561,6 +585,50 @@ function renderGroupsAndCountersTables() {
               <div class="table-actions">
                 <button type="button" class="btn btn-outline btn-sm" data-edit-counter="${c.id}">Sửa</button>
                 <button type="button" class="btn btn-danger btn-sm" data-delete-counter="${c.id}">Xóa</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      })
+      .join('');
+  }
+
+  // Bảng quản lý mật khẩu từng quầy giao dịch
+  const counterPinsTbody = document.getElementById('settings-counter-pins-tbody');
+  if (counterPinsTbody) {
+    counterPinsTbody.innerHTML = cfg.counters
+      .map((c) => {
+        const grp = getGroupByPrefix(c.group, cfg);
+        const hasPin = Boolean(c.pin);
+        return `
+          <tr>
+            <td class="center"><strong>${escapeHtml(c.name)}</strong></td>
+            <td>Nhóm ${escapeHtml(c.group)} — ${escapeHtml(grp ? grp.name : '')}</td>
+            <td class="center">
+              <span class="pin-state-tag ${hasPin ? 'active' : ''}">
+                ${hasPin ? 'Đã đặt PIN 4 số' : 'Không mật khẩu'}
+              </span>
+            </td>
+            <td>
+              <div class="pin-manage-row">
+                <input
+                  type="password"
+                  class="pin-inline-input"
+                  data-counter-pin-input="${c.id}"
+                  inputmode="numeric"
+                  pattern="[0-9]{4}"
+                  maxlength="4"
+                  placeholder="PIN 4 số"
+                  autocomplete="new-password"
+                />
+                <button type="button" class="btn btn-primary btn-sm" data-save-counter-pin="${c.id}">
+                  ${hasPin ? 'Đổi PIN' : 'Đặt PIN'}
+                </button>
+                ${
+                  hasPin
+                    ? `<button type="button" class="btn btn-danger btn-sm" data-clear-counter-pin="${c.id}">Xóa PIN</button>`
+                    : ''
+                }
               </div>
             </td>
           </tr>
@@ -966,7 +1034,8 @@ function bindSettingsEvents(root) {
           name: `Quầy ${idVal}`,
           group: groupVal,
           customLabel: labelVal,
-          isVip
+          isVip,
+          pin: ''
         });
         nextCounters.sort((a, b) => a.id - b.id);
         await saveConfig({ counters: nextCounters });
@@ -1008,7 +1077,68 @@ function bindSettingsEvents(root) {
     }
   });
 
-  // 5. Đổi mã PIN 4 chữ số
+  // 5. Quản lý mật khẩu từng quầy giao dịch
+  document.getElementById('settings-counter-pins-tbody')?.addEventListener('click', async (e) => {
+    const saveBtn = e.target.closest('[data-save-counter-pin]');
+    if (saveBtn) {
+      const counterId = Number(saveBtn.dataset.saveCounterPin);
+      const inputEl = document.querySelector(`[data-counter-pin-input="${counterId}"]`);
+      const pinVal = (inputEl?.value || '').trim();
+      if (!/^[0-9]{4}$/.test(pinVal)) {
+        showToast(`Mã PIN cho Quầy ${counterId} phải gồm đúng 4 chữ số (0–9).`, 'error');
+        inputEl?.focus();
+        return;
+      }
+      const cfg = getConfig();
+      const nextCounters = cfg.counters.map((c) =>
+        c.id === counterId ? { ...c, pin: pinVal } : { ...c }
+      );
+      await saveConfig({ counters: nextCounters });
+      showToast(`Đã cập nhật mật khẩu PIN 4 số cho Quầy ${counterId}.`, 'success');
+      return;
+    }
+
+    const clearBtn = e.target.closest('[data-clear-counter-pin]');
+    if (clearBtn) {
+      const counterId = Number(clearBtn.dataset.clearCounterPin);
+      const ok = await showConfirm({
+        title: `Xóa mật khẩu Quầy ${counterId}`,
+        message: `Gỡ bỏ mã PIN bảo vệ của Quầy ${counterId}? Nhân viên sẽ vào thẳng quầy mà không cần nhập mật khẩu.`,
+        confirmText: 'Xóa mật khẩu',
+        danger: true
+      });
+      if (!ok) return;
+
+      const cfg = getConfig();
+      const nextCounters = cfg.counters.map((c) =>
+        c.id === counterId ? { ...c, pin: '' } : { ...c }
+      );
+      await saveConfig({ counters: nextCounters });
+      showToast(`Đã xóa mật khẩu của Quầy ${counterId}.`, 'info');
+    }
+  });
+
+  document.getElementById('btn-clear-all-counter-pins')?.addEventListener('click', async () => {
+    const cfg = getConfig();
+    const protectedCount = cfg.counters.filter((c) => Boolean(c.pin)).length;
+    if (protectedCount === 0) {
+      showToast('Hiện không có quầy nào đang cài đặt mật khẩu.', 'info');
+      return;
+    }
+    const ok = await showConfirm({
+      title: 'Xóa mật khẩu tất cả các quầy',
+      message: `Gỡ bỏ mật khẩu của toàn bộ ${protectedCount} quầy đang bảo vệ?`,
+      confirmText: 'Xóa tất cả',
+      danger: true
+    });
+    if (!ok) return;
+
+    const nextCounters = cfg.counters.map((c) => ({ ...c, pin: '' }));
+    await saveConfig({ counters: nextCounters });
+    showToast('Đã xóa mật khẩu của toàn bộ các quầy giao dịch.', 'success');
+  });
+
+  // 6. Đổi mã PIN Quản trị 4 chữ số
   document.getElementById('form-change-pin')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const newPin = (document.getElementById('pin-new-input')?.value || '').trim();

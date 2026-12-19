@@ -1,0 +1,438 @@
+/* ==========================================================================
+   TRANG ĐÁNH GIÁ DỊCH VỤ ĐỘC LẬP CHO KHÁCH HÀNG (TỐI ƯU ĐIỆN THOẠI DI ĐỘNG)
+   Phong cách tối giản chuẩn ngân hàng Agribank: phẳng, rõ nét, vùng chạm >= 48px
+   ========================================================================== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  min-height: 100vh;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  background: var(--bg-light);
+  color: var(--text-dark);
+  display: flex;
+  flex-direction: column;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, textarea {
+  font-family: inherit;
+}
+
+button:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--agri-red);
+  outline-offset: 2px;
+}
+
+/* Header thương hiệu gọn nhẹ, giữ màu đỏ rượu vang phẳng */
+.rate-header {
+  background: var(--agri-red);
+  border-bottom: 3px solid var(--agri-dark);
+  color: #ffffff;
+  padding: 12px 16px;
+  padding-top: max(12px, env(safe-area-inset-top));
+}
+
+.rate-header-inner {
+  max-width: 480px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.rate-logo-box {
+  background: #ffffff;
+  padding: 4px 7px;
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+
+.rate-logo-box img {
+  height: 30px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.rate-brand-text h1 {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.rate-brand-text p {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+/* Khung chính căn giữa tối ưu cho màn hình điện thoại (360px - 480px) */
+.rate-main {
+  flex: 1;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 16px 14px 28px;
+}
+
+.rate-card {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 20px 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+.rate-form-title-block {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+}
+
+.rate-form-title-block h2 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--agri-red);
+  margin-bottom: 4px;
+}
+
+.rate-ticket-subtitle {
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+
+.rate-section {
+  margin-bottom: 20px;
+}
+
+.rate-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.rate-label {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-dark);
+  margin-bottom: 8px;
+}
+
+.rate-section-head .rate-label {
+  margin-bottom: 0;
+}
+
+.rate-link-btn {
+  background: none;
+  border: none;
+  color: var(--agri-red);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 6px;
+  text-decoration: underline;
+}
+
+.rate-helper-text {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+/* Phần 1: Quầy giao dịch đang đánh giá */
+.detected-counter-box {
+  background: var(--agri-red-soft);
+  border: 1.5px solid var(--agri-red);
+  border-left: 4px solid var(--agri-red);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+}
+
+.detected-counter-name {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--agri-red);
+}
+
+.detected-counter-meta {
+  font-size: 13px;
+  color: var(--text-dark);
+  font-weight: 500;
+  margin-top: 2px;
+}
+
+.rate-counter-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.rate-counter-btn {
+  min-height: 48px;
+  padding: 8px 6px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+  color: var(--text-dark);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+}
+
+.rate-counter-btn span {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-subtle);
+}
+
+.rate-counter-btn.selected {
+  background: var(--agri-red);
+  border-color: var(--agri-red);
+  color: #ffffff;
+}
+
+.rate-counter-btn.selected span {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+/* Phần 2: Đánh giá 1-5 sao (Vùng chạm >= 52px cho ngón tay) */
+.rate-stars-group {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  max-width: 340px;
+  margin: 0 auto 8px;
+}
+
+.star-btn {
+  flex: 1;
+  min-width: 52px;
+  min-height: 54px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--surface-subtle);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+  touch-action: manipulation;
+}
+
+.star-btn:active {
+  transform: scale(0.95);
+}
+
+.star-btn svg {
+  width: 30px;
+  height: 30px;
+  fill: #cbd5e1;
+  transition: fill 0.14s ease;
+}
+
+.star-btn.active {
+  background: var(--priority-bg);
+  border-color: var(--agri-gold);
+}
+
+.star-btn.active svg {
+  fill: var(--agri-gold);
+}
+
+.rate-star-caption {
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-muted);
+  min-height: 22px;
+}
+
+.rate-star-caption.selected {
+  color: var(--warning);
+}
+
+/* Phần 3: Nút gợi ý nhận xét 1 chạm & Ô nhập tự do */
+.rate-quick-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.quick-tag-btn {
+  min-height: 40px;
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: #ffffff;
+  color: var(--text-dark);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  touch-action: manipulation;
+}
+
+.quick-tag-btn.selected {
+  background: var(--agri-red-soft);
+  border-color: var(--agri-red);
+  color: var(--agri-red);
+  font-weight: 600;
+}
+
+.rate-textarea {
+  width: 100%;
+  padding: 11px 12px;
+  font-size: 14.5px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text-dark);
+  background: #ffffff;
+  resize: vertical;
+  min-height: 86px;
+}
+
+.rate-textarea:focus {
+  outline: none;
+  border-color: var(--agri-red);
+}
+
+.rate-error-box {
+  background: var(--danger-bg);
+  border: 1px solid #fecaca;
+  border-left: 4px solid var(--danger);
+  color: var(--danger);
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 13.5px;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+.rate-submit-btn {
+  width: 100%;
+  min-height: 50px;
+  background: var(--agri-red);
+  color: #ffffff;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 0.3px;
+  transition: background 0.15s ease;
+  touch-action: manipulation;
+}
+
+.rate-submit-btn:hover:not(:disabled) {
+  background: var(--agri-dark);
+}
+
+.rate-submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Màn hình Đang tải & Hoàn tất */
+.rate-status-card,
+.rate-done-card {
+  text-align: center;
+  padding: 32px 20px;
+}
+
+.rate-spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--border);
+  border-top-color: var(--agri-red);
+  border-radius: 50%;
+  margin: 0 auto 12px;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.done-icon-circle {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--success-bg);
+  border: 2px solid var(--success);
+  color: var(--success);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 14px;
+}
+
+.done-icon-circle svg {
+  width: 28px;
+  height: 28px;
+}
+
+.rate-done-card h2 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 6px;
+}
+
+.rate-done-card p {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+.done-summary-box {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  text-align: left;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--text-dark);
+}
+
+.rate-footer {
+  text-align: center;
+  padding: 12px 16px;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  font-size: 12px;
+  color: var(--text-subtle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
