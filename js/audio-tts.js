@@ -11,7 +11,19 @@
 import { LOCAL_STORAGE_KEYS } from './config.js';
 import { getConfig } from './store.js';
 
-const HOAIMY_CLIP_BASE = './audio/hoaimy';
+const VOICE_PACKS = {
+  quynhanh: {
+    id: 'quynhanh',
+    label: 'Quỳnh Anh (Nữ miền Bắc — Viettel AI)',
+    baseUrl: './audio/quynhanh'
+  },
+  hoaimy: {
+    id: 'hoaimy',
+    label: 'Hoài My (Nữ miền Nam — Microsoft)',
+    baseUrl: './audio/hoaimy'
+  }
+};
+const DEFAULT_VOICE_PACK = 'quynhanh';
 const decodedClipCache = new Map();
 
 let audioEnabled = false;
@@ -88,12 +100,22 @@ export function playTingSound() {
 // QUẢN LÝ TÙY CHỌN TỐC ĐỘ ĐỌC & CHỌN GIỌNG TIẾNG VIỆT (3 TẦNG FALLBACK)
 // ============================================================================
 
+export function getSelectedVoicePackId() {
+  const sel = document.getElementById('voice-pack-select');
+  const val = sel ? sel.value : DEFAULT_VOICE_PACK;
+  return VOICE_PACKS[val] ? val : DEFAULT_VOICE_PACK;
+}
+
 export function loadAudioPrefs() {
   try {
     const saved = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEYS.AUDIO_PREFS) || '{}');
     const rateSel = document.getElementById('speech-rate-select');
+    const packSel = document.getElementById('voice-pack-select');
     if (saved.rate && rateSel) {
       rateSel.value = String(saved.rate);
+    }
+    if (saved.voicePack && VOICE_PACKS[saved.voicePack] && packSel) {
+      packSel.value = String(saved.voicePack);
     }
   } catch {
     // Bỏ qua lỗi JSON cũ
@@ -102,13 +124,21 @@ export function loadAudioPrefs() {
 
 export function saveAudioPrefs() {
   const rateSel = document.getElementById('speech-rate-select');
+  const packSel = document.getElementById('voice-pack-select');
+  const voicePack = packSel && VOICE_PACKS[packSel.value] ? packSel.value : DEFAULT_VOICE_PACK;
   try {
     localStorage.setItem(
       LOCAL_STORAGE_KEYS.AUDIO_PREFS,
-      JSON.stringify({ rate: rateSel ? rateSel.value : '0.96' })
+      JSON.stringify({
+        rate: rateSel ? rateSel.value : '0.96',
+        voicePack
+      })
     );
   } catch {
     // Bỏ qua lỗi quota
+  }
+  if (audioEnabled) {
+    preloadCommonVoiceClips(voicePack);
   }
 }
 
@@ -488,9 +518,11 @@ function computeTrimmedBounds(audioBuffer) {
   return { buffer: audioBuffer, startOffset, duration };
 }
 
-async function loadHoaiMyClip(clipKey) {
-  if (decodedClipCache.has(clipKey)) {
-    return decodedClipCache.get(clipKey);
+async function loadVoiceClip(packId, clipKey) {
+  const pack = VOICE_PACKS[packId] || VOICE_PACKS[DEFAULT_VOICE_PACK];
+  const cacheKey = `${pack.id}:${clipKey}`;
+  if (decodedClipCache.has(cacheKey)) {
+    return decodedClipCache.get(cacheKey);
   }
 
   initAudioContext();
@@ -498,16 +530,16 @@ async function loadHoaiMyClip(clipKey) {
     throw new Error('Trình duyệt không hỗ trợ Web Audio API');
   }
 
-  const url = `${HOAIMY_CLIP_BASE}/${encodeURIComponent(clipKey)}.mp3`;
+  const url = `${pack.baseUrl}/${encodeURIComponent(clipKey)}.mp3`;
   const response = await fetch(url);
   if (!response.ok) {
-    throw new Error(`Không tải được clip ${clipKey}.mp3 (HTTP ${response.status})`);
+    throw new Error(`Không tải được clip ${pack.id}/${clipKey}.mp3 (HTTP ${response.status})`);
   }
 
   const arrayBuffer = await response.arrayBuffer();
   const decoded = await audioCtx.decodeAudioData(arrayBuffer);
   const clipInfo = computeTrimmedBounds(decoded);
-  decodedClipCache.set(clipKey, clipInfo);
+  decodedClipCache.set(cacheKey, clipInfo);
   return clipInfo;
 }
 
@@ -566,7 +598,7 @@ export function buildTicketClipSequence(callObj) {
 /**
  * Phát tuần tự danh sách clip giọng HoaiMy bằng Web Audio API (liền mạch, không khựng)
  */
-async function playHoaiMyClipSequence(clipItems) {
+async function playOfflineVoiceClipSequence(clipItems) {
   if (!Array.isArray(clipItems) || clipItems.length === 0) return;
 
   initAudioContext();
@@ -577,13 +609,16 @@ async function playHoaiMyClipSequence(clipItems) {
     await audioCtx.resume();
   }
 
+  const packId = getSelectedVoicePackId();
+  const pack = VOICE_PACKS[packId] || VOICE_PACKS[DEFAULT_VOICE_PACK];
+
   // Tải & giải mã song song các clip cần thiết (clip đã cache trả về tức thì)
   const uniqueKeys = [...new Set(clipItems.map((c) => c.key))];
-  await Promise.all(uniqueKeys.map((k) => loadHoaiMyClip(k)));
+  await Promise.all(uniqueKeys.map((k) => loadVoiceClip(pack.id, k)));
 
   const rate = getSpeechRate();
   console.info(
-    `[AudioTTS] Nguồn đang phát: Bộ giọng HoaiMy Offline (${clipItems.length} đoạn, tốc độ ${rate}x).`
+    `[AudioTTS] Nguồn đang phát: Bộ giọng Offline ${pack.label} (${clipItems.length} đoạn, tốc độ ${rate}x).`
   );
 
   return new Promise((resolve) => {
@@ -594,7 +629,7 @@ async function playHoaiMyClipSequence(clipItems) {
     let cursor = startTime;
 
     for (const item of clipItems) {
-      const info = decodedClipCache.get(item.key);
+      const info = decodedClipCache.get(`${pack.id}:${item.key}`);
       if (!info) continue;
 
       const src = audioCtx.createBufferSource();
@@ -621,12 +656,12 @@ async function playHoaiMyClipSequence(clipItems) {
 }
 
 /**
- * Nạp trước các clip dùng thường xuyên sau khi người dùng bật loa TV
+ * Nạp trước các clip dùng thường xuyên sau khi người dùng bật loa TV hoặc đổi vùng miền
  */
-function preloadCommonHoaiMyClips() {
+function preloadCommonVoiceClips(packId = getSelectedVoicePackId()) {
   const common = ['invite_normal', 'invite_priority', 'to_counter', 'd_0', 'd_1', 'd_2', 'd_3', 'd_4', 'd_5'];
   common.forEach((k) => {
-    loadHoaiMyClip(k).catch(() => {});
+    loadVoiceClip(packId, k).catch(() => {});
   });
 }
 
@@ -646,9 +681,9 @@ async function processAnnouncementQueue() {
 
     if (Array.isArray(item.clips) && item.clips.length > 0) {
       try {
-        await playHoaiMyClipSequence(item.clips);
+        await playOfflineVoiceClipSequence(item.clips);
       } catch (err) {
-        console.warn('[AudioTTS] Lỗi phát bộ giọng HoaiMy Offline, fallback sang TTS:', err?.message || err);
+        console.warn('[AudioTTS] Lỗi phát bộ giọng Offline, fallback sang TTS:', err?.message || err);
         if (item.text) {
           await speakText(item.text);
         }
@@ -698,7 +733,7 @@ export function toggleAudioEnabled() {
   if (audioEnabled) {
     initAudioContext();
     populateVoices();
-    preloadCommonHoaiMyClips();
+    preloadCommonVoiceClips();
     const { branding } = getConfig();
     enqueueAnnouncement(
       `Hệ thống gọi số tự động ${branding.bankName} ${branding.branchName} đã sẵn sàng.`,

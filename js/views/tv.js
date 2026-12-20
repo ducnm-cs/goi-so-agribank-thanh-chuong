@@ -234,12 +234,14 @@ function syncFullscreenUI() {
 export function initTvView() {
   loadAudioPrefs();
 
+  const voicePackSelect = document.getElementById('voice-pack-select');
   const rateSelect = document.getElementById('speech-rate-select');
   const audioBtn = document.getElementById('audio-toggle-btn');
   const testBtn = document.getElementById('audio-test-btn');
   const fsBtn = document.getElementById('tv-fullscreen-btn');
   const clockEl = document.getElementById('tv-clock');
 
+  voicePackSelect?.addEventListener('change', saveAudioPrefs);
   rateSelect?.addEventListener('change', saveAudioPrefs);
 
   audioBtn?.addEventListener('click', () => {
