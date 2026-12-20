@@ -26,15 +26,194 @@ import {
   getTodayKey
 } from './store.js';
 
-let fbApi = null;       // Các hàm SDK Firebase v10 nạp động từ CDN gstatic
+let fbApi = null;       // Các hàm SDK Firebase Database v10 nạp động từ CDN gstatic
+let fbAuthApi = null;   // Các hàm SDK Firebase Auth v10 nạp động từ CDN gstatic
 let fbDb = null;        // Đối tượng Firebase Database
+let fbAuth = null;      // Đối tượng Firebase Auth
+let currentAuthUser = null;
+let activeBranchUid = 'local';
 let configRef = null;
+let publicInfoRef = null;
 let liveRef = null;
 let historyRootRef = null;
 let ratingsRootRef = null;
+let unsubConfig = null;
+let unsubLive = null;
+let authFormBound = false;
 let isUsingFirebase = false;
 let liveCacheReady = false;
 let broadcastChannel = null;
+
+function getBranchBasePath() {
+  return `${FIREBASE_ROOT_PATH}/${activeBranchUid}`;
+}
+
+export function getActiveBranchUid() {
+  return activeBranchUid;
+}
+
+export function getCurrentAuthUser() {
+  return currentAuthUser;
+}
+
+function getTicketKey(ticket) {
+  return `ticket_${String(ticket || '').replace(/[^A-Za-z0-9_-]/g, '')}`;
+}
+
+/**
+ * Sinh mã xác thực ngẫu nhiên 8 ký tự cho từng phiếu (chống spam đánh giá ảo)
+ */
+function generateTicketToken(length = 8) {
+  const alphabet = 'abcdefghjkmnpqrstuvwxyz23456789';
+  const bytes = new Uint8Array(length);
+  if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+    crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < length; i += 1) {
+      bytes[i] = Math.floor(Math.random() * 256);
+    }
+  }
+  let token = '';
+  for (let i = 0; i < length; i += 1) {
+    token += alphabet[bytes[i] % alphabet.length];
+  }
+  return token;
+}
+
+/**
+ * Trích xuất dữ liệu công khai an toàn cho trang rate.html (tuyệt đối KHÔNG chứa mã PIN)
+ */
+function buildPublicInfoPayload(cfg) {
+  return {
+    branding: {
+      bankName: cfg.branding?.bankName || 'AGRIBANK',
+      branchName: cfg.branding?.branchName || '',
+      logoBank: cfg.branding?.logoBank || ''
+    },
+    theme: { ...(cfg.theme || {}) },
+    serviceGroups: (cfg.serviceGroups || []).map((g) => ({
+      prefix: g.prefix,
+      name: g.name,
+      isVip: Boolean(g.isVip)
+    })),
+    counters: (cfg.counters || []).map((c) => ({
+      id: c.id,
+      name: c.name,
+      group: c.group,
+      customLabel: c.customLabel || '',
+      isVip: Boolean(c.isVip)
+    }))
+  };
+}
+
+async function syncPublicInfo(cfg) {
+  const payload = buildPublicInfoPayload(cfg);
+  if (isUsingFirebase && fbApi && publicInfoRef) {
+    try {
+      await fbApi.set(publicInfoRef, payload);
+    } catch (err) {
+      console.warn('[Firebase] Không thể đồng bộ nhánh publicInfo:', err);
+    }
+    return;
+  }
+  writeLocalJSON(LOCAL_STORAGE_KEYS.PUBLIC_INFO, payload);
+}
+
+function showAuthGate(mode = 'loading', errorText = '') {
+  const gate = document.getElementById('auth-gate');
+  const loadingEl = document.getElementById('auth-gate-loading');
+  const formEl = document.getElementById('auth-login-form');
+  const errEl = document.getElementById('auth-error-msg');
+  if (!gate) return;
+
+  gate.classList.add('open');
+  if (loadingEl) loadingEl.style.display = mode === 'loading' ? 'block' : 'none';
+  if (formEl) formEl.style.display = mode === 'form' ? 'flex' : 'none';
+  if (errEl) {
+    errEl.textContent = errorText;
+    errEl.style.display = errorText ? 'block' : 'none';
+  }
+}
+
+function hideAuthGate() {
+  document.getElementById('auth-gate')?.classList.remove('open');
+}
+
+function detachFirebaseBranchListeners() {
+  if (typeof unsubConfig === 'function') {
+    try { unsubConfig(); } catch {}
+    unsubConfig = null;
+  }
+  if (typeof unsubLive === 'function') {
+    try { unsubLive(); } catch {}
+    unsubLive = null;
+  }
+  configRef = null;
+  publicInfoRef = null;
+  liveRef = null;
+  historyRootRef = null;
+  ratingsRootRef = null;
+  liveCacheReady = false;
+}
+
+function translateAuthError(code) {
+  switch (code) {
+    case 'auth/invalid-credential':
+    case 'auth/wrong-password':
+    case 'auth/user-not-found':
+      return 'Email hoặc mật khẩu chi nhánh không chính xác.';
+    case 'auth/invalid-email':
+      return 'Định dạng địa chỉ Email không hợp lệ.';
+    case 'auth/too-many-requests':
+      return 'Thử đăng nhập quá nhiều lần. Vui lòng chờ ít phút rồi thử lại.';
+    case 'auth/network-request-failed':
+      return 'Lỗi kết nối mạng đến máy chủ Firebase.';
+    default:
+      return 'Không thể đăng nhập lúc này. Vui lòng kiểm tra tài khoản hoặc kết nối mạng.';
+  }
+}
+
+function bindAuthLoginForm() {
+  if (authFormBound) return;
+  const form = document.getElementById('auth-login-form');
+  if (!form) return;
+  authFormBound = true;
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const emailInput = document.getElementById('auth-email-input');
+    const passInput = document.getElementById('auth-password-input');
+    const submitBtn = document.getElementById('auth-submit-btn');
+
+    const email = (emailInput?.value || '').trim();
+    const password = passInput?.value || '';
+    if (!email || !password || !fbAuth || !fbAuthApi) return;
+
+    showAuthGate('form', '');
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Đang xác thực...';
+    }
+
+    try {
+      await fbAuthApi.signInWithEmailAndPassword(fbAuth, email, password);
+      if (passInput) passInput.value = '';
+    } catch (err) {
+      showAuthGate('form', translateAuthError(err?.code));
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Đăng nhập hệ thống';
+      }
+    }
+  });
+}
+
+export async function signOutBranchAccount() {
+  if (fbAuth && fbAuthApi) {
+    await fbAuthApi.signOut(fbAuth);
+  }
+}
 
 // ============================================================================
 // TẦNG LƯU TRỮ NỘI BỘ (LOCALSTORAGE + BROADCASTCHANNEL)
@@ -80,9 +259,13 @@ function notifyBroadcast(branch, extra = {}) {
 function initLocalFallback(fallbackError = null) {
   isUsingFirebase = false;
   liveCacheReady = true;
+  activeBranchUid = 'local';
+  currentAuthUser = null;
+  hideAuthGate();
 
   const cfg = loadLocalConfig();
   writeLocalJSON(LOCAL_STORAGE_KEYS.CONFIG, cfg);
+  writeLocalJSON(LOCAL_STORAGE_KEYS.PUBLIC_INFO, buildPublicInfoPayload(cfg));
   setConfig(cfg);
 
   const live = loadLocalLive(cfg);
@@ -114,12 +297,70 @@ function initLocalFallback(fallbackError = null) {
     connected: true,
     databaseURL: '',
     projectId: '',
+    authEmail: '',
+    branchUid: 'local',
     error: fallbackError
   });
 }
 
+function attachBranchDatabaseListeners(branchUid, userEmail = '') {
+  detachFirebaseBranchListeners();
+  activeBranchUid = branchUid;
+
+  const base = getBranchBasePath();
+  configRef = fbApi.ref(fbDb, `${base}/config`);
+  publicInfoRef = fbApi.ref(fbDb, `${base}/publicInfo`);
+  liveRef = fbApi.ref(fbDb, `${base}/live`);
+  historyRootRef = fbApi.ref(fbDb, `${base}/history`);
+  ratingsRootRef = fbApi.ref(fbDb, `${base}/ratings`);
+
+  setSyncStatus({
+    mode: 'firebase',
+    databaseURL: firebaseConfig.databaseURL,
+    projectId: firebaseConfig.projectId || '',
+    authEmail: userEmail,
+    branchUid,
+    error: null
+  });
+
+  // Lắng nghe riêng nhánh config/ của chi nhánh đang đăng nhập
+  unsubConfig = fbApi.onValue(configRef, async (snap) => {
+    const val = snap.val();
+    if (val === null) {
+      const defaultCfg = createDefaultConfig();
+      setConfig(defaultCfg);
+      try {
+        await fbApi.set(configRef, defaultCfg);
+        await syncPublicInfo(defaultCfg);
+      } catch (err) {
+        console.warn('[Firebase] Không thể khởi tạo nhánh config mặc định:', err);
+      }
+    } else {
+      const normalized = setConfig(val);
+      syncPublicInfo(normalized || getConfig());
+    }
+  });
+
+  // Lắng nghe riêng nhánh live/ (tuyệt đối không tải kèm history/)
+  unsubLive = fbApi.onValue(liveRef, async (snap) => {
+    liveCacheReady = true;
+    const val = snap.val();
+    if (val === null) {
+      const defaultLive = createDefaultLiveState(getConfig());
+      setLive(defaultLive);
+      try {
+        await fbApi.set(liveRef, defaultLive);
+      } catch (err) {
+        console.warn('[Firebase] Không thể khởi tạo nhánh live mặc định:', err);
+      }
+    } else {
+      setLive(val);
+    }
+  });
+}
+
 // ============================================================================
-// KHỞI TẠO KẾT NỐI (TỰ ĐỘNG CHỌN FIREBASE RTDB HOẶC NỘI BỘ)
+// KHỞI TẠO KẾT NỐI (TỰ ĐỘNG CHỌN FIREBASE AUTH + RTDB HOẶC NỘI BỘ)
 // ============================================================================
 
 export async function initSync() {
@@ -128,71 +369,58 @@ export async function initSync() {
     return;
   }
 
+  showAuthGate('loading');
+
   try {
-    // Nạp Firebase SDK v10+ từ CDN chính thức của Google
-    const [appMod, dbMod] = await Promise.all([
+    // Nạp Firebase SDK v10+ (App, Auth, Realtime Database) từ CDN chính thức của Google
+    const [appMod, dbMod, authMod] = await Promise.all([
       import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
-      import('https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js')
+      import('https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js'),
+      import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js')
     ]);
 
     const app = appMod.initializeApp(firebaseConfig);
     fbDb = dbMod.getDatabase(app);
+    fbAuth = authMod.getAuth(app);
     fbApi = dbMod;
-
-    configRef = dbMod.ref(fbDb, `${FIREBASE_ROOT_PATH}/config`);
-    liveRef = dbMod.ref(fbDb, `${FIREBASE_ROOT_PATH}/live`);
-    historyRootRef = dbMod.ref(fbDb, `${FIREBASE_ROOT_PATH}/history`);
-    ratingsRootRef = dbMod.ref(fbDb, `${FIREBASE_ROOT_PATH}/ratings`);
+    fbAuthApi = authMod;
     isUsingFirebase = true;
 
-    setSyncStatus({
-      mode: 'firebase',
-      connected: false,
-      databaseURL: firebaseConfig.databaseURL,
-      projectId: firebaseConfig.projectId || '',
-      error: null
-    });
+    bindAuthLoginForm();
 
     // Theo dõi trạng thái kết nối thời gian thực (.info/connected)
     const connectedRef = dbMod.ref(fbDb, '.info/connected');
     dbMod.onValue(connectedRef, (snap) => {
       setSyncStatus({
         mode: 'firebase',
-        connected: Boolean(snap.val())
+        connected: Boolean(snap.val()) && Boolean(currentAuthUser)
       });
     });
 
-    // Lắng nghe riêng nhánh config/ (mọi thiết bị cập nhật giao diện ngay lập tức)
-    dbMod.onValue(configRef, async (snap) => {
-      const val = snap.val();
-      if (val === null) {
-        const defaultCfg = createDefaultConfig();
-        setConfig(defaultCfg);
-        try {
-          await dbMod.set(configRef, defaultCfg);
-        } catch (err) {
-          console.warn('[Firebase] Không thể khởi tạo nhánh config mặc định:', err);
+    // Bắt buộc xác thực tài khoản nội bộ chi nhánh trước khi mở dữ liệu Kiosk / TV / GDV
+    await new Promise((resolve) => {
+      let firstEventHandled = false;
+      authMod.onAuthStateChanged(fbAuth, (user) => {
+        currentAuthUser = user || null;
+        if (user) {
+          hideAuthGate();
+          attachBranchDatabaseListeners(user.uid, user.email || '');
+        } else {
+          detachFirebaseBranchListeners();
+          activeBranchUid = '';
+          setSyncStatus({
+            mode: 'firebase',
+            connected: false,
+            authEmail: '',
+            branchUid: ''
+          });
+          showAuthGate('form', '');
         }
-      } else {
-        setConfig(val);
-      }
-    });
-
-    // Lắng nghe riêng nhánh live/ (tuyệt đối không tải kèm history/)
-    dbMod.onValue(liveRef, async (snap) => {
-      liveCacheReady = true;
-      const val = snap.val();
-      if (val === null) {
-        const defaultLive = createDefaultLiveState(getConfig());
-        setLive(defaultLive);
-        try {
-          await dbMod.set(liveRef, defaultLive);
-        } catch (err) {
-          console.warn('[Firebase] Không thể khởi tạo nhánh live mặc định:', err);
+        if (!firstEventHandled) {
+          firstEventHandled = true;
+          resolve();
         }
-      } else {
-        setLive(val);
-      }
+      });
     });
   } catch (err) {
     console.warn('[Firebase] Không thể nạp SDK hoặc kết nối Firebase, chuyển sang chế độ Nội bộ:', err);
@@ -269,9 +497,9 @@ async function pushSessionToHistory(session, finishedAt = Date.now()) {
   const record = buildHistoryRecord(session, finishedAt);
   const dateKey = record.date;
 
-  if (isUsingFirebase && fbApi && fbDb) {
+  if (isUsingFirebase && fbApi && fbDb && activeBranchUid) {
     try {
-      const dayRef = fbApi.ref(fbDb, `${FIREBASE_ROOT_PATH}/history/${dateKey}`);
+      const dayRef = fbApi.ref(fbDb, `${getBranchBasePath()}/history/${dateKey}`);
       await fbApi.push(dayRef, record);
     } catch (err) {
       console.error('[Firebase History Push Error]', err);
@@ -319,11 +547,13 @@ export async function saveConfig(nextConfigPartial) {
 
   if (isUsingFirebase && fbApi && configRef) {
     await fbApi.set(configRef, merged);
+    await syncPublicInfo(merged);
     setConfig(merged);
     return merged;
   }
 
   writeLocalJSON(LOCAL_STORAGE_KEYS.CONFIG, merged);
+  writeLocalJSON(LOCAL_STORAGE_KEYS.PUBLIC_INFO, buildPublicInfoPayload(merged));
   setConfig(merged);
   notifyBroadcast('config');
   return merged;
@@ -381,9 +611,53 @@ export async function issueTicket(groupPrefix, isPriority = false) {
     return { status: 'error', message: 'Lỗi kết nối máy chủ, vui lòng chạm lấy số lại!' };
   }
 
+  // Sinh mã xác thực bí mật dùng 1 lần cho mã QR đánh giá + ghi thông tin phiếu công khai (không kèm token)
+  const dateKey = getTodayKey();
+  const ticketKey = getTicketKey(issuedNum);
+  const ticketToken = generateTicketToken(8);
+  const createdAt = Date.now();
+
+  const validRecord = {
+    token: ticketToken,
+    ticket: issuedNum,
+    group: groupPrefix,
+    date: dateKey,
+    createdAt
+  };
+  const publicRecord = {
+    ticket: issuedNum,
+    group: groupPrefix,
+    date: dateKey,
+    counter: 0,
+    tellerName: ''
+  };
+
+  if (isUsingFirebase && fbApi && fbDb && activeBranchUid) {
+    try {
+      const validRef = fbApi.ref(fbDb, `${getBranchBasePath()}/validTickets/${dateKey}/${ticketKey}`);
+      const pubRef = fbApi.ref(fbDb, `${getBranchBasePath()}/publicTickets/${dateKey}/${ticketKey}`);
+      await Promise.all([
+        fbApi.set(validRef, validRecord),
+        fbApi.set(pubRef, publicRecord)
+      ]);
+    } catch (err) {
+      console.warn('[Firebase] Không thể lưu mã xác thực QR phiếu:', err);
+    }
+  } else {
+    const validBucket = readLocalJSON(LOCAL_STORAGE_KEYS.VALID_TICKETS_PREFIX + dateKey, {});
+    validBucket[ticketKey] = validRecord;
+    writeLocalJSON(LOCAL_STORAGE_KEYS.VALID_TICKETS_PREFIX + dateKey, validBucket);
+
+    const pubBucket = readLocalJSON(LOCAL_STORAGE_KEYS.PUBLIC_TICKETS_PREFIX + dateKey, {});
+    pubBucket[ticketKey] = publicRecord;
+    writeLocalJSON(LOCAL_STORAGE_KEYS.PUBLIC_TICKETS_PREFIX + dateKey, pubBucket);
+  }
+
   return {
     status: 'ok',
     ticket: issuedNum,
+    ticketToken,
+    branchUid: activeBranchUid,
     aheadCount,
     isPriority: Boolean(isPriority),
     group: grp
@@ -504,6 +778,32 @@ export async function callNextTicket(counterId) {
   // Đẩy bản ghi phiên trước (nếu có) vào history/YYYY-MM-DD/ bằng push() sau khi đã commit
   if (completedSession) {
     await pushSessionToHistory(completedSession, Date.now());
+  }
+
+  // Cập nhật thông tin Quầy phục vụ lên publicTickets để trang rate.html tự nhận diện Quầy (không cần đọc live/)
+  const dateKey = getTodayKey();
+  const ticketKey = getTicketKey(calledTicket);
+  const liveNow = getLive();
+  const tellerName = (liveNow.tellerNames && liveNow.tellerNames[counterId]) || `GDV Quầy ${counterId}`;
+  const pubTicketPayload = {
+    ticket: calledTicket,
+    group: groupPrefix,
+    date: dateKey,
+    counter: Number(counterId),
+    tellerName
+  };
+
+  if (isUsingFirebase && fbApi && fbDb && activeBranchUid) {
+    try {
+      const pubRef = fbApi.ref(fbDb, `${getBranchBasePath()}/publicTickets/${dateKey}/${ticketKey}`);
+      await fbApi.set(pubRef, pubTicketPayload);
+    } catch (err) {
+      console.warn('[Firebase] Không thể cập nhật publicTickets:', err);
+    }
+  } else {
+    const pubBucket = readLocalJSON(LOCAL_STORAGE_KEYS.PUBLIC_TICKETS_PREFIX + dateKey, {});
+    pubBucket[ticketKey] = pubTicketPayload;
+    writeLocalJSON(LOCAL_STORAGE_KEYS.PUBLIC_TICKETS_PREFIX + dateKey, pubBucket);
   }
 
   return {
@@ -649,8 +949,8 @@ export async function updateTellerName(counterId, rawName) {
   const cfg = getConfig();
   const cleanName = String(rawName || '').trim() || `GDV Quầy ${counterId}`;
 
-  if (isUsingFirebase && fbApi && fbDb && liveCacheReady) {
-    const nameRef = fbApi.ref(fbDb, `${FIREBASE_ROOT_PATH}/live/tellerNames/${counterId}`);
+  if (isUsingFirebase && fbApi && fbDb && liveCacheReady && activeBranchUid) {
+    const nameRef = fbApi.ref(fbDb, `${getBranchBasePath()}/live/tellerNames/${counterId}`);
     await fbApi.set(nameRef, cleanName);
     return cleanName;
   }
@@ -696,9 +996,9 @@ export async function resetDailyQueue() {
 export async function fetchHistoryByDate(dateKey) {
   if (!dateKey) return [];
 
-  if (isUsingFirebase && fbApi && fbDb) {
+  if (isUsingFirebase && fbApi && fbDb && activeBranchUid) {
     try {
-      const dayRef = fbApi.ref(fbDb, `${FIREBASE_ROOT_PATH}/history/${dateKey}`);
+      const dayRef = fbApi.ref(fbDb, `${getBranchBasePath()}/history/${dateKey}`);
       const snap = await fbApi.get(dayRef);
       const val = snap.val();
       if (!val || typeof val !== 'object') return [];
@@ -764,9 +1064,9 @@ export async function fetchRecentHistoryAllDays(maxDays = 30) {
 export async function fetchRatingsByDate(dateKey) {
   if (!dateKey) return [];
 
-  if (isUsingFirebase && fbApi && fbDb) {
+  if (isUsingFirebase && fbApi && fbDb && activeBranchUid) {
     try {
-      const dayRef = fbApi.ref(fbDb, `${FIREBASE_ROOT_PATH}/ratings/${dateKey}`);
+      const dayRef = fbApi.ref(fbDb, `${getBranchBasePath()}/ratings/${dateKey}`);
       const snap = await fbApi.get(dayRef);
       const val = snap.val();
       if (!val || typeof val !== 'object') return [];

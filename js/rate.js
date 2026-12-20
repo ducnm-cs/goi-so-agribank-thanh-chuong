@@ -29,11 +29,18 @@ let selectedStars = 0;
 const selectedTags = new Set();
 
 const params = new URLSearchParams(window.location.search);
+const branchParam = (params.get('b') || '').trim();
 const ticketParam = (params.get('ticket') || '').trim().toUpperCase();
 const groupParam = (params.get('group') || '').trim().toUpperCase();
 const dateParam = (params.get('date') || '').trim();
+const tokenParam = (params.get('k') || '').trim();
 const ratingDate = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(dateParam) ? dateParam : getTodayKey();
 const counterParam = parseInt(params.get('counter') || '', 10);
+
+function getLocalRatedFlagKey() {
+  const bKey = branchParam || 'local';
+  return `agribank_tc_rated_flag_${bKey}_${ratingDate}_${ticketParam}`;
+}
 
 function getTodayKey(ts = Date.now()) {
   const d = new Date(ts);
@@ -83,32 +90,33 @@ function getFirebaseBaseUrl() {
   return String(firebaseConfig.databaseURL || '').replace(/\/+$/, '');
 }
 
+function getBranchRestPrefix() {
+  return `${FIREBASE_ROOT_PATH}/${encodeURIComponent(branchParam)}`;
+}
+
 async function fbRestGet(subPath) {
-  const url = `${getFirebaseBaseUrl()}/${FIREBASE_ROOT_PATH}/${subPath}.json`;
+  const url = `${getFirebaseBaseUrl()}/${getBranchRestPrefix()}/${subPath}.json`;
   const res = await fetch(url, { cache: 'no-store' });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  if (!res.ok) {
+    const err = new Error(`HTTP ${res.status}`);
+    err.status = res.status;
+    throw err;
+  }
   return res.json();
 }
 
 async function fbRestPut(subPath, data) {
-  const url = `${getFirebaseBaseUrl()}/${FIREBASE_ROOT_PATH}/${subPath}.json`;
+  const url = `${getFirebaseBaseUrl()}/${getBranchRestPrefix()}/${subPath}.json`;
   const res = await fetch(url, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data)
   });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return res.json();
-}
-
-async function fbRestPost(subPath, data) {
-  const url = `${getFirebaseBaseUrl()}/${FIREBASE_ROOT_PATH}/${subPath}.json`;
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data)
-  });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  if (!res.ok) {
+    const err = new Error(`HTTP ${res.status}`);
+    err.status = res.status;
+    throw err;
+  }
   return res.json();
 }
 
@@ -118,58 +126,65 @@ function getTicketRatingKey(ticket) {
 
 let firebaseRestAvailable = true;
 
+function applyPublicInfoToConfig(pubInfo) {
+  if (!pubInfo || typeof pubInfo !== 'object') return;
+  const def = createDefaultConfig();
+  appConfig = {
+    ...def,
+    branding: { ...def.branding, ...(pubInfo.branding || {}) },
+    theme: { ...def.theme, ...(pubInfo.theme || {}) },
+    serviceGroups: toArray(pubInfo.serviceGroups).length ? toArray(pubInfo.serviceGroups) : def.serviceGroups,
+    counters: toArray(pubInfo.counters).length ? toArray(pubInfo.counters) : def.counters
+  };
+}
+
 async function loadInitialContext() {
-  const useFirebase = isFirebaseConfigValid(firebaseConfig);
+  const hasValidQrParams = Boolean(ticketParam && tokenParam && tokenParam.length >= 6);
+  const useFirebase = isFirebaseConfigValid(firebaseConfig) && Boolean(branchParam) && branchParam !== 'local';
+
   let detectedCounter = Number.isFinite(counterParam) && counterParam > 0 ? counterParam : null;
   let detectedTellerName = '';
   let existingRating = null;
+  let blockReason = null;
   let loadedFromFirebase = false;
+
+  if (!hasValidQrParams) {
+    blockReason = {
+      title: 'Vui lòng quét mã QR trên phiếu số',
+      message: 'Trang đánh giá chỉ hoạt động khi Quý khách quét trực tiếp mã QR in ở góc trên tờ phiếu số thứ tự nhận tại sảnh giao dịch.'
+    };
+  }
+
+  // Kiểm tra nhanh đánh dấu đã đánh giá trên thiết bị này
+  if (!blockReason) {
+    const localRated = readLocalJSON(getLocalRatedFlagKey(), null);
+    if (localRated && localRated.stars) {
+      existingRating = localRated;
+    }
+  }
+
+  const ticketKey = getTicketRatingKey(ticketParam);
 
   if (useFirebase) {
     try {
-      // Thử truy vấn cấu hình trước để xác nhận kết nối Firebase REST khả dụng
-      const remoteCfg = await fbRestGet('config');
+      // Chỉ đọc nhánh công khai publicInfo/ (không chứa PIN) & publicTickets/<ngày>/<phiếu>
+      const remotePubInfo = await fbRestGet('publicInfo');
       loadedFromFirebase = true;
       firebaseRestAvailable = true;
+      applyPublicInfoToConfig(remotePubInfo);
 
-      const [activeSessions, remoteTellers, dayHistory, ticketRating] = await Promise.all([
-        ticketParam ? fbRestGet('live/activeSessions').catch(() => null) : Promise.resolve(null),
-        fbRestGet('live/tellerNames').catch(() => null),
-        ticketParam ? fbRestGet(`history/${ratingDate}`).catch(() => null) : Promise.resolve(null),
-        ticketParam ? fbRestGet(`ratings/${ratingDate}/${getTicketRatingKey(ticketParam)}`).catch(() => null) : Promise.resolve(null)
-      ]);
-
-      if (remoteCfg && typeof remoteCfg === 'object') {
-        const def = createDefaultConfig();
-        appConfig = {
-          ...def,
-          ...remoteCfg,
-          branding: { ...def.branding, ...(remoteCfg.branding || {}) },
-          theme: { ...def.theme, ...(remoteCfg.theme || {}) },
-          serviceGroups: toArray(remoteCfg.serviceGroups).length ? toArray(remoteCfg.serviceGroups) : def.serviceGroups,
-          counters: toArray(remoteCfg.counters).length ? toArray(remoteCfg.counters) : def.counters
-        };
-      }
-      if (remoteTellers && typeof remoteTellers === 'object') {
-        tellerNamesMap = remoteTellers;
-      }
-      if (ticketRating && ticketRating.stars) {
-        existingRating = ticketRating;
-      }
-
-      // Tự động nhận diện Quầy đã gọi/phục vụ mã phiếu
-      if (ticketParam && !detectedCounter) {
-        const sessions = toArray(activeSessions);
-        const matchActive = sessions.find((s) => String(s?.ticket || '').toUpperCase() === ticketParam);
-        if (matchActive && matchActive.counter) {
-          detectedCounter = Number(matchActive.counter);
-          detectedTellerName = matchActive.tellerName || '';
-        } else {
-          const histRows = toArray(dayHistory);
-          const matchHist = histRows.find((h) => String(h?.ticket || '').toUpperCase() === ticketParam);
-          if (matchHist && matchHist.counter) {
-            detectedCounter = Number(matchHist.counter);
-            detectedTellerName = matchHist.tellerName || '';
+      if (!blockReason && !existingRating) {
+        const pubTicket = await fbRestGet(`publicTickets/${ratingDate}/${ticketKey}`).catch(() => null);
+        if (!pubTicket || !pubTicket.ticket) {
+          blockReason = {
+            title: 'Mã phiếu không tồn tại hoặc đã hết hạn',
+            message: `Không tìm thấy thông tin phiếu ${ticketParam} ngày ${ratingDate}. Vui lòng quét đúng mã QR in trên tờ phiếu mới nhất.`
+          };
+        } else if (pubTicket.counter && Number(pubTicket.counter) > 0) {
+          detectedCounter = Number(pubTicket.counter);
+          detectedTellerName = pubTicket.tellerName || '';
+          if (detectedTellerName) {
+            tellerNamesMap[detectedCounter] = detectedTellerName;
           }
         }
       }
@@ -180,79 +195,84 @@ async function loadInitialContext() {
   }
 
   if (!loadedFromFirebase) {
-    const localCfg = readLocalJSON(LOCAL_STORAGE_KEYS.CONFIG, null);
-    if (localCfg && typeof localCfg === 'object') {
-      const def = createDefaultConfig();
-      appConfig = {
-        ...def,
-        ...localCfg,
-        branding: { ...def.branding, ...(localCfg.branding || {}) },
-        theme: { ...def.theme, ...(localCfg.theme || {}) },
-        serviceGroups: toArray(localCfg.serviceGroups).length ? toArray(localCfg.serviceGroups) : def.serviceGroups,
-        counters: toArray(localCfg.counters).length ? toArray(localCfg.counters) : def.counters
-      };
-    }
+    const localPubInfo = readLocalJSON(LOCAL_STORAGE_KEYS.PUBLIC_INFO, null)
+      || readLocalJSON(LOCAL_STORAGE_KEYS.CONFIG, null);
+    applyPublicInfoToConfig(localPubInfo);
 
     const localLive = readLocalJSON(LOCAL_STORAGE_KEYS.LIVE, {});
     tellerNamesMap = localLive.tellerNames || {};
 
-    if (ticketParam) {
+    if (!blockReason && !existingRating) {
       const dayRatings = readLocalJSON(LOCAL_STORAGE_KEYS.RATINGS_PREFIX + ratingDate, {});
-      if (dayRatings[getTicketRatingKey(ticketParam)]) {
-        existingRating = dayRatings[getTicketRatingKey(ticketParam)];
-      }
-
-      if (!detectedCounter) {
-        const sessions = toArray(localLive.activeSessions);
-        const matchActive = sessions.find((s) => String(s?.ticket || '').toUpperCase() === ticketParam);
-        if (matchActive && matchActive.counter) {
-          detectedCounter = Number(matchActive.counter);
-          detectedTellerName = matchActive.tellerName || '';
+      if (dayRatings[ticketKey]) {
+        existingRating = dayRatings[ticketKey];
+      } else {
+        // Kiểm tra mã xác thực QR dùng 1 lần trong chế độ Nội bộ
+        const validBucket = readLocalJSON(LOCAL_STORAGE_KEYS.VALID_TICKETS_PREFIX + ratingDate, {});
+        const validEntry = validBucket[ticketKey];
+        if (!validEntry || validEntry.token !== tokenParam) {
+          blockReason = {
+            title: 'Mã QR không hợp lệ hoặc đã hết hạn',
+            message: 'Vui lòng quét trực tiếp mã QR in trên tờ phiếu số thứ tự do máy Kiosk cấp tại sảnh giao dịch.'
+          };
         } else {
-          const localHist = toArray(readLocalJSON(LOCAL_STORAGE_KEYS.HISTORY_PREFIX + ratingDate, {}));
-          const matchHist = localHist.find((h) => String(h?.ticket || '').toUpperCase() === ticketParam);
-          if (matchHist && matchHist.counter) {
-            detectedCounter = Number(matchHist.counter);
-            detectedTellerName = matchHist.tellerName || '';
+          const pubBucket = readLocalJSON(LOCAL_STORAGE_KEYS.PUBLIC_TICKETS_PREFIX + ratingDate, {});
+          const pubTicket = pubBucket[ticketKey];
+          if (pubTicket && Number(pubTicket.counter) > 0) {
+            detectedCounter = Number(pubTicket.counter);
+            detectedTellerName = pubTicket.tellerName || '';
           }
         }
       }
     }
   }
 
-  return { detectedCounter, detectedTellerName, existingRating };
+  return { detectedCounter, detectedTellerName, existingRating, blockReason };
 }
 
 async function saveRatingRecord(record) {
-  const useFirebase = isFirebaseConfigValid(firebaseConfig) && firebaseRestAvailable;
-  const ratingKey = record.ticket ? getTicketRatingKey(record.ticket) : null;
+  const useFirebase = isFirebaseConfigValid(firebaseConfig) && firebaseRestAvailable && Boolean(branchParam) && branchParam !== 'local';
+  const ratingKey = getTicketRatingKey(record.ticket);
 
   if (useFirebase) {
     try {
-      if (ratingKey) {
-        // Kiểm tra lần cuối chống gửi trùng
-        const existing = await fbRestGet(`ratings/${record.date}/${ratingKey}`).catch(() => null);
-        if (existing && existing.stars) {
-          return { status: 'duplicate', existing };
-        }
-        await fbRestPut(`ratings/${record.date}/${ratingKey}`, record);
-      } else {
-        await fbRestPost(`ratings/${record.date}`, record);
-      }
+      await fbRestPut(`ratings/${record.date}/${ratingKey}`, record);
+      writeLocalJSON(getLocalRatedFlagKey(), {
+        ticket: record.ticket,
+        counter: record.counter,
+        tellerName: record.tellerName,
+        stars: record.stars,
+        comment: record.comment
+      });
       return { status: 'ok', record };
     } catch (err) {
+      if (err && (err.status === 401 || err.status === 403)) {
+        return { status: 'rejected' };
+      }
       console.warn('[Rate] Lưu Firebase REST thất bại, chuyển sang lưu nội bộ:', err);
     }
   }
 
+  // Chế độ Nội bộ: kiểm tra lại token và chống trùng
+  const validBucket = readLocalJSON(LOCAL_STORAGE_KEYS.VALID_TICKETS_PREFIX + record.date, {});
+  if (!validBucket[ratingKey] || validBucket[ratingKey].token !== record.ticketToken) {
+    return { status: 'rejected' };
+  }
+
   const storageKey = LOCAL_STORAGE_KEYS.RATINGS_PREFIX + record.date;
   const bucket = readLocalJSON(storageKey, {});
-  if (ratingKey && bucket[ratingKey]) {
+  if (bucket[ratingKey]) {
     return { status: 'duplicate', existing: bucket[ratingKey] };
   }
-  const key = ratingKey || `rate_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-  bucket[key] = record;
+  bucket[ratingKey] = record;
   writeLocalJSON(storageKey, bucket);
+  writeLocalJSON(getLocalRatedFlagKey(), {
+    ticket: record.ticket,
+    counter: record.counter,
+    tellerName: record.tellerName,
+    stars: record.stars,
+    comment: record.comment
+  });
   return { status: 'ok', record };
 }
 
@@ -473,6 +493,7 @@ function bindEvents() {
       const record = {
         date: ratingDate,
         ticket: ticketParam || '',
+        ticketToken: tokenParam || '',
         counter: Number(selectedCounterId),
         group: counterObj ? counterObj.group : (groupParam || ''),
         tellerName: tellerNamesMap[selectedCounterId] || `GDV Quầy ${selectedCounterId}`,
@@ -488,6 +509,14 @@ function bindEvents() {
           title: 'Phiếu này đã được đánh giá',
           message: `Phiếu ${ticketParam} đã gửi đánh giá trước đó. Trân trọng cảm ơn Quý khách!`,
           record: res.existing
+        });
+        return;
+      }
+      if (res.status === 'rejected') {
+        showDoneScreen({
+          title: 'Không thể gửi đánh giá',
+          message: 'Phiếu này đã được đánh giá trước đó hoặc mã QR không hợp lệ. Vui lòng quét đúng mã QR trên phiếu mới nhất.',
+          record: null
         });
         return;
       }
@@ -511,8 +540,17 @@ function bindEvents() {
 }
 
 async function bootstrapRatePage() {
-  const { detectedCounter, detectedTellerName, existingRating } = await loadInitialContext();
+  const { detectedCounter, detectedTellerName, existingRating, blockReason } = await loadInitialContext();
   applyBrandingAndTheme();
+
+  if (blockReason) {
+    showDoneScreen({
+      title: blockReason.title,
+      message: blockReason.message,
+      record: null
+    });
+    return;
+  }
 
   if (existingRating) {
     showDoneScreen({

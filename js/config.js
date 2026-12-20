@@ -19,13 +19,16 @@ export const firebaseConfig = {
   measurementId: "G-VMRW00F7QT"
 };
 
-export const FIREBASE_ROOT_PATH = 'agribank_thanhchuong_queue';
+export const FIREBASE_ROOT_PATH = 'branches';
 
 export const LOCAL_STORAGE_KEYS = {
   CONFIG: 'agribank_tc_config_v4',
+  PUBLIC_INFO: 'agribank_tc_public_info_v4',
   LIVE: 'agribank_tc_live_v4',
   HISTORY_PREFIX: 'agribank_tc_history_v4_',
   RATINGS_PREFIX: 'agribank_tc_ratings_v4_',
+  VALID_TICKETS_PREFIX: 'agribank_tc_valid_tickets_v4_',
+  PUBLIC_TICKETS_PREFIX: 'agribank_tc_public_tickets_v4_',
   AUDIO_PREFS: 'agribank_tc_audio_prefs_v4'
 };
 

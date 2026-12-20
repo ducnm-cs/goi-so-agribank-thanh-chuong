@@ -2,46 +2,69 @@
   "rules": {
     ".read": false,
     ".write": false,
-    "agribank_thanhchuong_queue": {
-      ".read": true,
-      "config": {
-        ".write": "newData.exists()",
-        ".validate": "newData.hasChildren(['branding', 'theme', 'pin', 'serviceGroups', 'counters'])",
-        "pin": {
-          ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}$/)"
-        },
-        "branding": {
-          ".validate": "newData.hasChildren(['bankName', 'branchName'])",
-          "logoBank": {
-            ".validate": "newData.isString() && newData.val().length <= 81920"
+    "branches": {
+      "$branchUid": {
+        "config": {
+          ".read": "auth != null && auth.uid === $branchUid",
+          ".write": "auth != null && auth.uid === $branchUid && newData.exists()",
+          ".validate": "newData.hasChildren(['branding', 'theme', 'pin', 'serviceGroups', 'counters'])",
+          "pin": {
+            ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}$/)"
           },
-          "logoYouth": {
-            ".validate": "newData.isString() && newData.val().length <= 81920"
+          "branding": {
+            ".validate": "newData.hasChildren(['bankName', 'branchName'])",
+            "logoBank": {
+              ".validate": "newData.isString() && newData.val().length <= 81920"
+            },
+            "logoYouth": {
+              ".validate": "newData.isString() && newData.val().length <= 81920"
+            }
+          },
+          "theme": {
+            ".validate": "newData.hasChildren(['agriRed', 'agriDark', 'agriGold'])"
           }
         },
-        "theme": {
-          ".validate": "newData.hasChildren(['agriRed', 'agriDark', 'agriGold'])"
-        }
-      },
-      "live": {
-        ".write": "newData.exists()",
-        ".validate": "newData.hasChildren(['lastSeq', 'lastPrioritySeq']) && !newData.hasChild('history')"
-      },
-      "history": {
-        "$date": {
-          ".write": true,
-          ".validate": "$date.matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)",
-          "$recordId": {
-            ".validate": "newData.hasChildren(['ticket', 'counter', 'date']) && newData.child('ticket').isString() && newData.child('counter').isNumber() && newData.child('date').isString()"
+        "publicInfo": {
+          ".read": true,
+          ".write": "auth != null && auth.uid === $branchUid && newData.exists()",
+          ".validate": "newData.hasChildren(['branding', 'theme', 'serviceGroups', 'counters']) && !newData.hasChild('pin')"
+        },
+        "live": {
+          ".read": "auth != null && auth.uid === $branchUid",
+          ".write": "auth != null && auth.uid === $branchUid && newData.exists()",
+          ".validate": "newData.hasChildren(['lastSeq', 'lastPrioritySeq']) && !newData.hasChild('history')"
+        },
+        "history": {
+          ".read": "auth != null && auth.uid === $branchUid",
+          "$date": {
+            ".write": "auth != null && auth.uid === $branchUid",
+            ".validate": "$date.matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)",
+            "$recordId": {
+              ".validate": "newData.hasChildren(['ticket', 'counter', 'date']) && newData.child('ticket').isString() && newData.child('counter').isNumber() && newData.child('date').isString()"
+            }
           }
-        }
-      },
-      "ratings": {
-        "$date": {
-          ".write": true,
-          ".validate": "$date.matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)",
-          "$ratingId": {
-            ".validate": "newData.hasChildren(['counter', 'stars', 'date']) && newData.child('counter').isNumber() && newData.child('stars').isNumber() && newData.child('stars').val() >= 1 && newData.child('stars').val() <= 5 && newData.child('date').isString()"
+        },
+        "validTickets": {
+          ".read": "auth != null && auth.uid === $branchUid",
+          ".write": "auth != null && auth.uid === $branchUid"
+        },
+        "publicTickets": {
+          ".read": false,
+          ".write": "auth != null && auth.uid === $branchUid",
+          "$date": {
+            ".read": false,
+            "$ticketKey": {
+              ".read": true
+            }
+          }
+        },
+        "ratings": {
+          ".read": "auth != null && auth.uid === $branchUid",
+          "$date": {
+            "$ratingId": {
+              ".write": "!data.exists() && newData.child('ticketToken').isString() && root.child('branches/' + $branchUid + '/validTickets/' + $date + '/' + $ratingId + '/token').val() === newData.child('ticketToken').val()",
+              ".validate": "$date.matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/) && newData.hasChildren(['counter', 'stars', 'date', 'ticket', 'ticketToken']) && newData.child('counter').isNumber() && newData.child('stars').isNumber() && newData.child('stars').val() >= 1 && newData.child('stars').val() <= 5 && newData.child('date').isString() && newData.child('ticket').isString() && newData.child('ticketToken').isString()"
+            }
           }
         }
       }

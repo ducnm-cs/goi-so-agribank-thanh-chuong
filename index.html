@@ -348,6 +348,35 @@
     </div>
   </div>
 
+  <!-- ================= MÀN HÌNH ĐĂNG NHẬP NỘI BỘ CHI NHÁNH (FIREBASE AUTH) ================= -->
+  <div id="auth-gate" class="auth-gate" role="dialog" aria-modal="true" aria-labelledby="auth-gate-title">
+    <div class="auth-gate-card">
+      <div class="auth-gate-header">
+        <img data-brand-logo="bank" alt="Agribank" class="auth-gate-logo" />
+        <div>
+          <h2 id="auth-gate-title">Đăng nhập Thiết bị Nội bộ</h2>
+          <p id="auth-gate-subtitle">Hệ thống Gọi số Tự động Agribank</p>
+        </div>
+      </div>
+      <div class="auth-gate-body">
+        <p id="auth-gate-loading" class="auth-gate-loading">Đang kiểm tra phiên đăng nhập chi nhánh...</p>
+        <form id="auth-login-form" class="auth-login-form" style="display:none;" autocomplete="on">
+          <div class="auth-field">
+            <label for="auth-email-input">Tài khoản Email chi nhánh</label>
+            <input type="email" id="auth-email-input" class="auth-input" placeholder="VD: thanhchuong@agribank.vn" required autocomplete="username" />
+          </div>
+          <div class="auth-field">
+            <label for="auth-password-input">Mật khẩu</label>
+            <input type="password" id="auth-password-input" class="auth-input" placeholder="Nhập mật khẩu chi nhánh" required autocomplete="current-password" />
+          </div>
+          <div id="auth-error-msg" class="auth-error-msg" role="alert" style="display:none;"></div>
+          <button type="submit" id="auth-submit-btn" class="btn btn-primary auth-submit-btn">Đăng nhập hệ thống</button>
+          <p class="auth-hint">Thiết bị (Kiosk, TV, Quầy GDV) chỉ cần đăng nhập 1 lần duy nhất. Trình duyệt sẽ tự động ghi nhớ phiên làm việc.</p>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= KHUNG HIỂN THỊ THÔNG BÁO NHANH (TOAST) ================= -->
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 

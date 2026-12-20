@@ -29,7 +29,7 @@ import {
   showConfirm
 } from '../store.js';
 
-import { saveConfig } from '../firebase-sync.js';
+import { saveConfig, signOutBranchAccount } from '../firebase-sync.js';
 import { confirmAndResetDay } from './teller.js';
 
 const MAX_LOGO_HEIGHT = 160;
@@ -658,6 +658,28 @@ function renderSyncStatusBox() {
     ? (status.connected ? 'Đang kết nối trực tuyến' : 'Đang chờ kết nối lại...')
     : 'Đồng bộ tức thì giữa các Tab trên máy này';
 
+  const branchUidLabel = status.branchUid || 'local';
+  const authRowHtml = isFb
+    ? `
+      <div class="status-row">
+        <span>Tài khoản chi nhánh:</span>
+        <strong>${escapeHtml(status.authEmail || 'Chưa đăng nhập')}</strong>
+      </div>
+      <div class="status-row">
+        <span>Mã chi nhánh (UID):</span>
+        <code>${escapeHtml(branchUidLabel)}</code>
+      </div>
+    `
+    : '';
+
+  const signOutBtnHtml = isFb && status.authEmail
+    ? `
+      <div style="margin-top:12px;">
+        <button type="button" id="btn-branch-signout" class="btn btn-outline btn-sm">Đăng xuất tài khoản chi nhánh</button>
+      </div>
+    `
+    : '';
+
   box.innerHTML = `
     <div class="status-row">
       <span>Chế độ đồng bộ:</span>
@@ -667,18 +689,30 @@ function renderSyncStatusBox() {
       <span>Trạng thái kênh:</span>
       <strong>${connLabel}</strong>
     </div>
+    ${authRowHtml}
     <div class="status-row">
       <span>Project ID:</span>
       <code>${escapeHtml(isFb ? firebaseConfig.projectId : 'Chưa cấu hình (Chạy thử 0đ cục bộ)')}</code>
     </div>
     <div class="status-row">
       <span>Nhánh dữ liệu chuẩn:</span>
-      <code>/${FIREBASE_ROOT_PATH}/{config, live, history}</code>
+      <code>/${FIREBASE_ROOT_PATH}/${escapeHtml(branchUidLabel)}/{config, publicInfo, live, history, ratings}</code>
     </div>
+    ${signOutBtnHtml}
     <div style="margin-top:10px; font-size:12px; color:#64748b;">
-      <strong>Hướng dẫn triển khai nhiều máy:</strong> Mở tệp <code>js/config.js</code>, dán thông tin <code>firebaseConfig</code> từ Firebase Console (gói Spark miễn phí) và áp dụng tệp <code>firebase-rules.json</code> lên mục Rules của Realtime Database.
+      <strong>Bảo mật đa chi nhánh:</strong> Toàn bộ dữ liệu nội bộ (<code>config/</code>, <code>live/</code>, <code>history/</code>, <code>validTickets/</code>, <code>ratings/</code>) chỉ cho phép truy cập khi đã đăng nhập đúng tài khoản chi nhánh và áp dụng <code>firebase-rules.json</code>.
     </div>
   `;
+
+  document.getElementById('btn-branch-signout')?.addEventListener('click', async () => {
+    const ok = await showConfirm(
+      'Đăng xuất tài khoản chi nhánh?',
+      'Thiết bị này sẽ bị khóa lại và yêu cầu nhập Email/Mật khẩu chi nhánh để tiếp tục sử dụng Kiosk, TV hoặc Quầy giao dịch.'
+    );
+    if (!ok) return;
+    await signOutBranchAccount();
+    showToast('Đã đăng xuất tài khoản chi nhánh.', 'info');
+  });
 }
 
 // ============================================================================

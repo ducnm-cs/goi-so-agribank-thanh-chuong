@@ -89,7 +89,7 @@ export function renderKioskCards() {
 /**
  * Hiển thị thông báo cấp phiếu và chuẩn bị nội dung vùng in nhiệt K80
  */
-function presentIssuedTicket({ ticket, aheadCount, isPriority, group }) {
+function presentIssuedTicket({ ticket, ticketToken, branchUid, aheadCount, isPriority, group }) {
   const cfg = getConfig();
   const countersHint = formatCountersHint(group.prefix, cfg);
   const toast = document.getElementById('ticket-toast');
@@ -117,15 +117,19 @@ function presentIssuedTicket({ ticket, aheadCount, isPriority, group }) {
   if (pTime) pTime.textContent = new Date().toLocaleString('vi-VN');
   if (pAhead) pAhead.textContent = String(aheadCount);
 
-  // Tạo mã QR dẫn thẳng tới trang đánh giá độc lập rate.html kèm mã phiếu & ngày
+  // Tạo mã QR dẫn thẳng tới trang đánh giá độc lập rate.html kèm mã chi nhánh, mã phiếu & token xác thực 1 lần
   const qrBox = document.getElementById('p-qr-box');
   if (qrBox) {
     try {
       const rateUrl = new URL('./rate.html', window.location.href);
+      if (branchUid) rateUrl.searchParams.set('b', branchUid);
       rateUrl.searchParams.set('ticket', ticket);
       rateUrl.searchParams.set('date', getTodayKey());
       rateUrl.searchParams.set('group', group.prefix);
-      qrBox.innerHTML = generateQrSvg(rateUrl.toString(), 76);
+      if (ticketToken) rateUrl.searchParams.set('k', ticketToken);
+      const finalUrl = rateUrl.toString();
+      qrBox.dataset.rateUrl = finalUrl;
+      qrBox.innerHTML = generateQrSvg(finalUrl, 76);
     } catch (err) {
       console.warn('[Kiosk] Không thể tạo mã QR in phiếu:', err);
       qrBox.innerHTML = '';
