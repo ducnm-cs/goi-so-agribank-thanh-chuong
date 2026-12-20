@@ -617,8 +617,11 @@ async function playOfflineVoiceClipSequence(clipItems) {
   await Promise.all(uniqueKeys.map((k) => loadVoiceClip(pack.id, k)));
 
   const rate = getSpeechRate();
+  // Giữ cố định playbackRate = 1.0 để bảo toàn 100% cao độ (pitch) nguyên bản của giọng đọc.
+  // Tùy chọn Đọc chậm / Đọc chuẩn / Đọc nhanh sẽ điều chỉnh khoảng nghỉ tự nhiên giữa các từ.
+  const gapScale = rate < 0.92 ? 1.65 : (rate > 1.01 ? 0.6 : 1.0);
   console.info(
-    `[AudioTTS] Nguồn đang phát: Bộ giọng Offline ${pack.label} (${clipItems.length} đoạn, tốc độ ${rate}x).`
+    `[AudioTTS] Nguồn đang phát: Bộ giọng Offline ${pack.label} (${clipItems.length} đoạn, giữ nguyên cao độ 1.0x, nhịp ${gapScale}x).`
   );
 
   return new Promise((resolve) => {
@@ -634,13 +637,26 @@ async function playOfflineVoiceClipSequence(clipItems) {
 
       const src = audioCtx.createBufferSource();
       src.buffer = info.buffer;
-      src.playbackRate.value = rate;
-      src.connect(audioCtx.destination);
+      src.playbackRate.value = 1.0;
+
+      // Thêm micro fade-in/fade-out (10ms) qua GainNode để triệt tiêu hoàn toàn tiếng "bụp" tại điểm ghép
+      const gainNode = audioCtx.createGain();
+      const fadeIn = Math.min(0.010, info.duration * 0.2);
+      const fadeOut = Math.min(0.014, info.duration * 0.25);
+      const clipEnd = cursor + info.duration;
+
+      gainNode.gain.setValueAtTime(0.0001, cursor);
+      gainNode.gain.linearRampToValueAtTime(1.0, cursor + fadeIn);
+      gainNode.gain.setValueAtTime(1.0, Math.max(cursor + fadeIn, clipEnd - fadeOut));
+      gainNode.gain.linearRampToValueAtTime(0.0001, clipEnd);
+
+      src.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
       src.start(cursor, info.startOffset, info.duration);
       activeAudioSources.push(src);
 
-      const gap = typeof item.gapAfter === 'number' ? item.gapAfter : 0.06;
-      cursor += (info.duration + gap) / rate;
+      const gap = (typeof item.gapAfter === 'number' ? item.gapAfter : 0.06) * gapScale;
+      cursor += info.duration + gap;
     }
 
     const totalMs = Math.max(120, Math.ceil((cursor - startTime) * 1000) + 60);
