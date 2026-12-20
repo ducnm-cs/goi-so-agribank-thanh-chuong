@@ -1,21 +1,26 @@
 // ============================================================================
 // HỆ THỐNG ÂM THANH CHUÔNG "TING" & GIỌNG ĐỌC TIẾNG VIỆT (AUDIO & TTS)
 // - Chuông ngân hàng Web Audio API (E6 = 1318.51 Hz)
-// - Ưu tiên giọng nữ miền Bắc Online (Google TTS)
-// - Fallback thông minh sang Browser speechSynthesis:
-//   (1) Giọng nữ vi-VN (HoaiMy, Google Tiếng Việt, Microsoft An, Linh...)
-//   (2) Bất kỳ giọng vi-VN nào có sẵn trên máy
-//   (3) Mặc định trình duyệt với utter.lang = 'vi-VN' (TUYỆT ĐỐI không im lặng bỏ qua)
+// - Ưu tiên số 1: Bộ giọng nữ miền Bắc HoaiMy thu sẵn (audio/hoaimy/*.mp3)
+//   ghép câu mượt mà bằng Web Audio API + tự cắt khoảng lặng (100% offline,
+//   hoạt động giống hệt nhau trên Chrome, Edge, Safari, Android TV Box)
+// - Fallback: Online Google TTS → Browser speechSynthesis (3 tầng)
 // - Hàng đợi phát tuần tự announcementQueue không bao giờ cắt ngang câu
 // ============================================================================
 
 import { LOCAL_STORAGE_KEYS } from './config.js';
 import { getConfig } from './store.js';
 
+const HOAIMY_CLIP_BASE = './audio/hoaimy';
+const decodedClipCache = new Map();
+
 let audioEnabled = false;
 let audioCtx = null;
 let currentAudioEl = null;
 let currentUtterance = null;
+let activeAudioSources = [];
+let activeClipTimer = null;
+let activeClipResolver = null;
 let selectedVoiceInfo = { voice: null, tier: 'browser-default' };
 let announcementQueue = [];
 let isAnnouncing = false;
@@ -445,6 +450,187 @@ async function speakText(text) {
 }
 
 // ============================================================================
+// BỘ GHÉP PHÁT GIỌNG NỮ MIỀN BẮC HOAIMY THU SẴN (100% OFFLINE — MỌI TRÌNH DUYỆT)
+// ============================================================================
+
+/**
+ * Tự động phát hiện và cắt khoảng lặng thừa đầu/cuối của từng đoạn MP3
+ * để khi ghép thành câu nghe tự nhiên, liền mạch như máy gọi số ngân hàng.
+ */
+function computeTrimmedBounds(audioBuffer) {
+  const data = audioBuffer.getChannelData(0);
+  const sampleRate = audioBuffer.sampleRate;
+  const threshold = 0.012;
+
+  let startSample = 0;
+  for (let i = 0; i < data.length; i += 1) {
+    if (Math.abs(data[i]) > threshold) {
+      startSample = i;
+      break;
+    }
+  }
+
+  let endSample = data.length - 1;
+  for (let i = data.length - 1; i >= startSample; i -= 1) {
+    if (Math.abs(data[i]) > threshold) {
+      endSample = i;
+      break;
+    }
+  }
+
+  const padStart = Math.floor(sampleRate * 0.012);
+  const padEnd = Math.floor(sampleRate * 0.022);
+  const trimmedStart = Math.max(0, startSample - padStart);
+  const trimmedEnd = Math.min(data.length, endSample + padEnd);
+  const startOffset = trimmedStart / sampleRate;
+  const duration = Math.max(0.05, (trimmedEnd - trimmedStart) / sampleRate);
+
+  return { buffer: audioBuffer, startOffset, duration };
+}
+
+async function loadHoaiMyClip(clipKey) {
+  if (decodedClipCache.has(clipKey)) {
+    return decodedClipCache.get(clipKey);
+  }
+
+  initAudioContext();
+  if (!audioCtx) {
+    throw new Error('Trình duyệt không hỗ trợ Web Audio API');
+  }
+
+  const url = `${HOAIMY_CLIP_BASE}/${encodeURIComponent(clipKey)}.mp3`;
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Không tải được clip ${clipKey}.mp3 (HTTP ${response.status})`);
+  }
+
+  const arrayBuffer = await response.arrayBuffer();
+  const decoded = await audioCtx.decodeAudioData(arrayBuffer);
+  const clipInfo = computeTrimmedBounds(decoded);
+  decodedClipCache.set(clipKey, clipInfo);
+  return clipInfo;
+}
+
+function stopActiveHoaiMyClips() {
+  if (activeClipTimer) {
+    clearTimeout(activeClipTimer);
+    activeClipTimer = null;
+  }
+  activeAudioSources.forEach((src) => {
+    try { src.stop(); } catch {}
+    try { src.disconnect(); } catch {}
+  });
+  activeAudioSources = [];
+  if (activeClipResolver) {
+    const resolve = activeClipResolver;
+    activeClipResolver = null;
+    resolve();
+  }
+}
+
+/**
+ * Xây dựng chuỗi các đoạn âm thanh cho 1 lượt gọi số (ví dụ: B001 → Quầy 2)
+ */
+export function buildTicketClipSequence(callObj) {
+  const clips = [];
+  clips.push({
+    key: callObj.isPriority ? 'invite_priority' : 'invite_normal',
+    gapAfter: 0.085
+  });
+
+  const ticketStr = String(callObj.ticket || '').toUpperCase().trim();
+  for (const ch of ticketStr) {
+    if (ch >= 'A' && ch <= 'Z') {
+      clips.push({ key: `l_${ch.toLowerCase()}`, gapAfter: 0.07 });
+    } else if (ch >= '0' && ch <= '9') {
+      clips.push({ key: `d_${ch}`, gapAfter: 0.055 });
+    }
+  }
+
+  clips.push({ key: 'to_counter', gapAfter: 0.075 });
+
+  const counterNum = parseInt(callObj.counter, 10);
+  if (Number.isFinite(counterNum) && counterNum >= 1 && counterNum <= 9) {
+    clips.push({ key: `d_${counterNum}`, gapAfter: 0 });
+  } else if (Number.isFinite(counterNum) && counterNum >= 10 && counterNum <= 20) {
+    clips.push({ key: `c_${counterNum}`, gapAfter: 0 });
+  } else if (Number.isFinite(counterNum) && counterNum > 20) {
+    for (const digit of String(counterNum)) {
+      clips.push({ key: `d_${digit}`, gapAfter: 0.055 });
+    }
+  }
+
+  return clips;
+}
+
+/**
+ * Phát tuần tự danh sách clip giọng HoaiMy bằng Web Audio API (liền mạch, không khựng)
+ */
+async function playHoaiMyClipSequence(clipItems) {
+  if (!Array.isArray(clipItems) || clipItems.length === 0) return;
+
+  initAudioContext();
+  if (!audioCtx) {
+    throw new Error('AudioContext chưa sẵn sàng');
+  }
+  if (audioCtx.state === 'suspended') {
+    await audioCtx.resume();
+  }
+
+  // Tải & giải mã song song các clip cần thiết (clip đã cache trả về tức thì)
+  const uniqueKeys = [...new Set(clipItems.map((c) => c.key))];
+  await Promise.all(uniqueKeys.map((k) => loadHoaiMyClip(k)));
+
+  const rate = getSpeechRate();
+  console.info(
+    `[AudioTTS] Nguồn đang phát: Bộ giọng HoaiMy Offline (${clipItems.length} đoạn, tốc độ ${rate}x).`
+  );
+
+  return new Promise((resolve) => {
+    stopActiveHoaiMyClips();
+    activeClipResolver = resolve;
+
+    const startTime = audioCtx.currentTime + 0.03;
+    let cursor = startTime;
+
+    for (const item of clipItems) {
+      const info = decodedClipCache.get(item.key);
+      if (!info) continue;
+
+      const src = audioCtx.createBufferSource();
+      src.buffer = info.buffer;
+      src.playbackRate.value = rate;
+      src.connect(audioCtx.destination);
+      src.start(cursor, info.startOffset, info.duration);
+      activeAudioSources.push(src);
+
+      const gap = typeof item.gapAfter === 'number' ? item.gapAfter : 0.06;
+      cursor += (info.duration + gap) / rate;
+    }
+
+    const totalMs = Math.max(120, Math.ceil((cursor - startTime) * 1000) + 60);
+    activeClipTimer = setTimeout(() => {
+      activeClipTimer = null;
+      activeAudioSources = [];
+      if (activeClipResolver === resolve) {
+        activeClipResolver = null;
+        resolve();
+      }
+    }, totalMs);
+  });
+}
+
+/**
+ * Nạp trước các clip dùng thường xuyên sau khi người dùng bật loa TV
+ */
+function preloadCommonHoaiMyClips() {
+  const common = ['invite_normal', 'invite_priority', 'to_counter', 'd_0', 'd_1', 'd_2', 'd_3', 'd_4', 'd_5'];
+  common.forEach((k) => {
+    loadHoaiMyClip(k).catch(() => {});
+  });
+}
+
+// ============================================================================
 // HÀNG ĐỢI PHÁT THÔNG BÁO TUẦN TỰ (ANNOUNCEMENT QUEUE)
 // ============================================================================
 
@@ -457,7 +643,20 @@ async function processAnnouncementQueue() {
     if (item.withChime) {
       await playTingSound();
     }
-    await speakText(item.text);
+
+    if (Array.isArray(item.clips) && item.clips.length > 0) {
+      try {
+        await playHoaiMyClipSequence(item.clips);
+      } catch (err) {
+        console.warn('[AudioTTS] Lỗi phát bộ giọng HoaiMy Offline, fallback sang TTS:', err?.message || err);
+        if (item.text) {
+          await speakText(item.text);
+        }
+      }
+    } else if (item.text) {
+      await speakText(item.text);
+    }
+
     if (item.withChime) {
       await playTingSound();
     }
@@ -469,13 +668,13 @@ async function processAnnouncementQueue() {
   }
 }
 
-export function enqueueAnnouncement(text, withChime = true) {
-  if (!audioEnabled || !text) {
+export function enqueueAnnouncement(text, withChime = true, clips = null) {
+  if (!audioEnabled || (!text && (!clips || clips.length === 0))) {
     console.info(`[AudioTTS] Bỏ qua phát âm thanh (audioEnabled=${audioEnabled}, textEmpty=${!text}).`);
     return;
   }
   console.info(`[AudioTTS] Đưa vào hàng đợi phát: "${text}"`);
-  announcementQueue.push({ text, withChime });
+  announcementQueue.push({ text, withChime, clips });
   processAnnouncementQueue();
 }
 
@@ -486,7 +685,8 @@ export function enqueueTicketCallAnnouncement(callObj) {
   const prefixText = callObj.isPriority
     ? 'Xin mời quý khách ưu tiên số'
     : 'Xin mời quý khách số';
-  enqueueAnnouncement(`${prefixText} ${spokenNum} đến quầy số ${spokenCounter}.`, true);
+  const clips = buildTicketClipSequence(callObj);
+  enqueueAnnouncement(`${prefixText} ${spokenNum} đến quầy số ${spokenCounter}.`, true, clips);
 }
 
 export function isAudioEnabled() {
@@ -498,12 +698,15 @@ export function toggleAudioEnabled() {
   if (audioEnabled) {
     initAudioContext();
     populateVoices();
+    preloadCommonHoaiMyClips();
     const { branding } = getConfig();
     enqueueAnnouncement(
       `Hệ thống gọi số tự động ${branding.bankName} ${branding.branchName} đã sẵn sàng.`,
-      true
+      true,
+      [{ key: 'ready', gapAfter: 0 }]
     );
   } else {
+    stopActiveHoaiMyClips();
     if (currentAudioEl) {
       try { currentAudioEl.pause(); } catch {}
       currentAudioEl = null;
@@ -525,7 +728,9 @@ export function triggerTestAnnouncement() {
   }
   initAudioContext();
   populateVoices();
-  const sampleTicket = formatTicketForNorthernSpeech('B001');
-  enqueueAnnouncement(`Xin mời quý khách số ${sampleTicket} đến quầy số hai.`, true);
+  const sampleCall = { ticket: 'B001', counter: 2, isPriority: false };
+  const sampleTicket = formatTicketForNorthernSpeech(sampleCall.ticket);
+  const clips = buildTicketClipSequence(sampleCall);
+  enqueueAnnouncement(`Xin mời quý khách số ${sampleTicket} đến quầy số hai.`, true, clips);
   return audioEnabled;
 }
