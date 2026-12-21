@@ -1,13 +1,17 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hệ thống Gọi số Tự động - Agribank Chi nhánh Thanh Chương</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23ae1c3f'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='34' font-weight='bold' text-anchor='middle' fill='%23ffffff'%3EA%3C/text%3E%3C/svg%3E" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23ae1c3f'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='34' font-weight='bold' text-anchor='middle' fill='%23ffffff'%3EA%3C/text%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./css/variables.css" />
   <link rel="stylesheet" href="./css/base.css" />
   <link rel="stylesheet" href="./css/kiosk.css" />
@@ -16,6 +20,7 @@
   <link rel="stylesheet" href="./css/settings.css" />
   <link rel="stylesheet" href="./css/print-k80.css" />
 </head>
+
 <body>
 
   <!-- ================= THANH TOPBAR & ĐIỀU HƯỚNG (MẶC ĐỊNH ẨN NAV-TABS) ================= -->
@@ -40,7 +45,8 @@
       <button type="button" class="nav-btn" data-view="tv">2. Màn hình TV</button>
       <button type="button" class="nav-btn" data-view="teller">3. Giao dịch viên</button>
       <button type="button" class="nav-btn" data-view="settings">4. Cài đặt</button>
-      <button type="button" id="nav-lock-btn" class="nav-lock-btn" title="Ẩn lại thanh chuyển tab để bảo vệ màn hình Kiosk/TV">Khóa điều hướng</button>
+      <button type="button" id="nav-lock-btn" class="nav-lock-btn"
+        title="Ẩn lại thanh chuyển tab để bảo vệ màn hình Kiosk/TV">Khóa điều hướng</button>
     </nav>
   </header>
 
@@ -102,7 +108,8 @@
           </select>
           <button type="button" id="audio-toggle-btn" class="audio-btn off">Bật giọng đọc</button>
           <button type="button" id="audio-test-btn" class="test-btn">Thử chuông &amp; giọng</button>
-          <button type="button" id="tv-fullscreen-btn" class="fullscreen-btn" title="Bật/Tắt chế độ Toàn màn hình TV">Toàn màn hình</button>
+          <button type="button" id="tv-fullscreen-btn" class="fullscreen-btn"
+            title="Bật/Tắt chế độ Toàn màn hình TV">Toàn màn hình</button>
         </div>
       </div>
 
@@ -130,7 +137,8 @@
       <div class="teller-picker-header">
         <div>
           <h2>Chọn Quầy Giao Dịch Làm Việc</h2>
-          <p>Chọn quầy bạn phụ trách để bắt đầu gọi số. Các quầy có cài đặt mật khẩu sẽ yêu cầu nhập mã PIN 4 chữ số.</p>
+          <p>Chọn quầy bạn phụ trách để bắt đầu gọi số. Các quầy có cài đặt mật khẩu sẽ yêu cầu nhập mã PIN 4 chữ số.
+          </p>
         </div>
       </div>
       <div id="teller-counter-grid" class="teller-counter-grid"></div>
@@ -152,7 +160,8 @@
 
         <label for="teller-name-input" class="field-label">Họ tên giao dịch viên phụ trách quầy</label>
         <div class="teller-name-row">
-          <input type="text" id="teller-name-input" class="teller-name-input" placeholder="Nhập họ tên GDV (VD: Nguyễn Thị Lan)..." />
+          <input type="text" id="teller-name-input" class="teller-name-input"
+            placeholder="Nhập họ tên GDV (VD: Nguyễn Thị Lan)..." />
           <button type="button" id="save-teller-name-btn" class="btn btn-outline btn-sm">Lưu tên</button>
         </div>
 
@@ -198,10 +207,13 @@
             <span id="teller-pin-status" class="counter-pin-status">Chưa cài mật khẩu</span>
           </div>
           <form id="form-counter-pin" class="counter-pin-form">
-            <input type="password" id="teller-pin-new" class="counter-pin-input" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="PIN mới (4 số)" autocomplete="new-password" />
-            <input type="password" id="teller-pin-confirm" class="counter-pin-input" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="Nhập lại PIN" autocomplete="new-password" />
+            <input type="password" id="teller-pin-new" class="counter-pin-input" inputmode="numeric" pattern="[0-9]{4}"
+              maxlength="4" placeholder="PIN mới (4 số)" autocomplete="new-password" />
+            <input type="password" id="teller-pin-confirm" class="counter-pin-input" inputmode="numeric"
+              pattern="[0-9]{4}" maxlength="4" placeholder="Nhập lại PIN" autocomplete="new-password" />
             <button type="submit" id="btn-save-counter-pin" class="btn btn-primary btn-sm">Lưu PIN</button>
-            <button type="button" id="btn-remove-counter-pin" class="btn btn-outline btn-sm" style="display:none;">Xóa mật khẩu</button>
+            <button type="button" id="btn-remove-counter-pin" class="btn btn-outline btn-sm" style="display:none;">Xóa
+              mật khẩu</button>
           </form>
         </div>
       </div>
@@ -210,7 +222,8 @@
         <div class="teller-right-header">
           <h3>Tình trạng hàng chờ toàn sảnh</h3>
           <div class="teller-panel-actions">
-            <button type="button" id="btn-open-popup" class="btn btn-outline btn-sm" title="Hiện bảng gọi số thu nhỏ nổi bên góc màn hình">Pop-up gọi số</button>
+            <button type="button" id="btn-open-popup" class="btn btn-outline btn-sm"
+              title="Hiện bảng gọi số thu nhỏ nổi bên góc màn hình">Pop-up gọi số</button>
             <button type="button" id="btn-open-stats" class="btn btn-teal btn-sm">Thống kê &amp; Báo cáo</button>
             <button type="button" id="btn-teller-reset-day" class="btn btn-danger btn-sm">Reset đầu ngày</button>
           </div>
@@ -305,7 +318,8 @@
         <button type="button" id="pin-modal-close" class="modal-close" aria-label="Đóng">×</button>
       </div>
       <div class="modal-body">
-        <p id="pin-modal-subtitle" class="pin-subtitle">Nhập mã PIN gồm 4 chữ số để hiển thị thanh chuyển đổi phân hệ</p>
+        <p id="pin-modal-subtitle" class="pin-subtitle">Nhập mã PIN gồm 4 chữ số để hiển thị thanh chuyển đổi phân hệ
+        </p>
         <div id="pin-dots" class="pin-dots" aria-live="polite">
           <div class="pin-dot"></div>
           <div class="pin-dot"></div>
@@ -363,15 +377,22 @@
         <form id="auth-login-form" class="auth-login-form" style="display:none;" autocomplete="on">
           <div class="auth-field">
             <label for="auth-email-input">Tài khoản Email chi nhánh</label>
-            <input type="email" id="auth-email-input" class="auth-input" placeholder="VD: thanhchuong@agribank.vn" required autocomplete="username" />
+            <input type="email" id="auth-email-input" class="auth-input" placeholder="VD: chinhanh@agribank.vn" required
+              autocomplete="username" />
           </div>
           <div class="auth-field">
             <label for="auth-password-input">Mật khẩu</label>
-            <input type="password" id="auth-password-input" class="auth-input" placeholder="Nhập mật khẩu chi nhánh" required autocomplete="current-password" />
+            <input type="password" id="auth-password-input" class="auth-input" placeholder="Nhập mật khẩu chi nhánh"
+              required autocomplete="current-password" />
           </div>
           <div id="auth-error-msg" class="auth-error-msg" role="alert" style="display:none;"></div>
           <button type="submit" id="auth-submit-btn" class="btn btn-primary auth-submit-btn">Đăng nhập hệ thống</button>
-          <p class="auth-hint">Thiết bị (Kiosk, TV, Quầy GDV) chỉ cần đăng nhập 1 lần duy nhất. Trình duyệt sẽ tự động ghi nhớ phiên làm việc.</p>
+          <p class="auth-hint">Thiết bị (Kiosk, TV, Quầy GDV) chỉ cần đăng nhập 1 lần duy nhất. Trình duyệt sẽ tự động
+            ghi nhớ phiên làm việc.</p>
+          <div class="auth-support">
+            Cần cấp tài khoản chi nhánh hoặc đặt lại mật khẩu? Liên hệ quản trị viên qua email:
+            <a href="mailto:ducnm.cs@gmail.com">ducnm.cs@gmail.com</a>
+          </div>
         </form>
       </div>
     </div>
@@ -384,7 +405,8 @@
   <footer id="app-footer" class="app-footer">
     <img data-brand-logo="bank" alt="Agribank" />
     <img data-brand-logo="youth" alt="Đoàn Thanh niên" />
-    <span id="footer-brand-text">Đây là sản phẩm chuyển đổi số của Đoàn Thanh niên Agribank Chi nhánh Thanh Chương - Nam Nghệ An</span>
+    <span id="footer-brand-text">Đây là sản phẩm chuyển đổi số của Đoàn Thanh niên Agribank Chi nhánh Thanh Chương - Nam
+      Nghệ An</span>
   </footer>
 
   <!-- ================= VÙNG IN PHIẾU NHIỆT KHỔ K80 (78mm) ================= -->
@@ -415,4 +437,5 @@
   <!-- ================= ĐIỂM VÀO ES MODULE CHÍNH ================= -->
   <script type="module" src="./js/main.js"></script>
 </body>
+
 </html>

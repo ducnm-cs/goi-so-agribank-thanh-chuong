@@ -710,6 +710,26 @@ select:focus-visible,
   text-align: center;
 }
 
+.auth-support {
+  margin-top: 2px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 12.5px;
+  color: var(--text-muted);
+  line-height: 1.55;
+  text-align: center;
+}
+
+.auth-support a {
+  color: var(--agri-red);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.auth-support a:hover {
+  text-decoration: underline;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
